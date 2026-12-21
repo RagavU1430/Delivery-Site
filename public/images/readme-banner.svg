@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-label="Sirunalli - Homemade Essentials">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FAF7F2"/>
+      <stop offset="55%" stop-color="#F6F1E9"/>
+      <stop offset="100%" stop-color="#F1E9DC"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#B5573A" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#B5573A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#7C8B5E" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#7C8B5E" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="linen" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(8)">
+      <path d="M0 14h28" stroke="#1F1F1F" stroke-opacity="0.025" stroke-width="1"/>
+      <path d="M14 0v28" stroke="#1F1F1F" stroke-opacity="0.025" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="400" fill="url(#bg)"/>
+  <rect width="1200" height="400" fill="url(#linen)"/>
+  <circle cx="140" cy="80" r="240" fill="url(#glowA)"/>
+  <circle cx="1080" cy="330" r="260" fill="url(#glowB)"/>
+
+  <!-- frame -->
+  <rect x="26" y="26" width="1148" height="348" rx="20" fill="none" stroke="#E7E1D8" stroke-width="1.5"/>
+  <rect x="38" y="38" width="1124" height="324" rx="14" fill="none" stroke="#E7E1D8" stroke-width="0.8" stroke-dasharray="2 6" stroke-opacity="0.9"/>
+
+  <!-- corner sprigs -->
+  <g stroke="#B5573A" stroke-opacity="0.35" stroke-width="1.6" fill="none" stroke-linecap="round">
+    <path d="M84 300c26-6 46-24 56-50"/>
+    <path d="M96 286c-2-14 4-26 16-32"/>
+    <path d="M110 268c-1-12 4-22 14-27"/>
+    <path d="M124 250c0-10 5-18 13-22"/>
+  </g>
+  <g stroke="#7C8B5E" stroke-opacity="0.32" stroke-width="1.6" fill="none" stroke-linecap="round">
+    <path d="M1116 100c-26 6-46 24-56 50"/>
+    <path d="M1104 114c2 14-4 26-16 32"/>
+    <path d="M1090 132c1 12-4 22-14 27"/>
+    <path d="M1076 150c0 10-5 18-13 22"/>
+  </g>
+
+  <!-- dots -->
+  <g fill="#B5573A" fill-opacity="0.5">
+    <circle cx="600" cy="118" r="3"/>
+  </g>
+
+  <!-- overline -->
+  <text x="600" y="146" text-anchor="middle"
+        font-family="Inter, Helvetica, Arial, sans-serif"
+        font-size="14" font-weight="600" letter-spacing="7"
+        fill="#B5573A">HOMEMADE ESSENTIALS</text>
+
+  <!-- wordmark -->
+  <text x="600" y="236" text-anchor="middle"
+        font-family="Georgia, 'Times New Roman', serif"
+        font-size="92" font-weight="400" letter-spacing="2"
+        fill="#1F1F1F">Sirunalli</text>
+
+  <!-- underline flourish -->
+  <g stroke="#B5573A" stroke-width="2.4" stroke-linecap="round" fill="none">
+    <path d="M500 266h76"/>
+    <path d="M624 266h76"/>
+  </g>
+  <circle cx="600" cy="266" r="4" fill="#B5573A"/>
+
+  <!-- tagline -->
+  <text x="600" y="312" text-anchor="middle"
+        font-family="Inter, Helvetica, Arial, sans-serif"
+        font-size="15" letter-spacing="1.5"
+        fill="#6B6B6B">Pickles &amp; Preserves  ·  Snacks &amp; Savouries  ·  Spice Powders</text>
+</svg>
