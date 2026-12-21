@@ -45,18 +45,34 @@ export async function checkRateLimit({
     return { allowed: false, retryAfterSeconds };
   }
 
-  await admin
+  const { data: updated } = await admin
     .from("rate_limits")
     .update({ count: existing.count + 1 })
-    .eq("key", key);
+    .eq("key", key)
+    .eq("count", existing.count)
+    .select("count")
+    .maybeSingle();
+
+  if (!updated) {
+    // Concurrent request modified the counter; fail closed if near limit
+    if (existing.count + 1 >= maxRequests) {
+      return { allowed: false, retryAfterSeconds: Math.ceil(windowSeconds - elapsedSeconds) };
+    }
+  }
 
   return { allowed: true, retryAfterSeconds: 0 };
 }
 
 export function getClientIp(request: Request): string {
+  // Prefer x-real-ip set by trusted reverse proxies (e.g. Vercel)
+  const realIp = request.headers.get("x-real-ip");
+  if (realIp) {
+    return realIp.trim();
+  }
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
-    return forwarded.split(",")[0].trim();
+    const parts = forwarded.split(",").map((p) => p.trim()).filter(Boolean);
+    return parts[parts.length - 1] ?? "unknown";
   }
-  return request.headers.get("x-real-ip") ?? "unknown";
+  return "unknown";
 }

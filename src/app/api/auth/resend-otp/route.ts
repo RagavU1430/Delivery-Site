@@ -68,6 +68,10 @@ export async function POST(request: Request) {
     const elapsedSeconds =
       (Date.now() - new Date(existing.last_sent_at).getTime()) / 1000;
     if (elapsedSeconds < 30) {
+      // Avoid revealing whether a reset OTP is active for this email
+      if (purpose === "reset") {
+        return NextResponse.json({ ok: true });
+      }
       const wait = Math.ceil(30 - elapsedSeconds);
       return NextResponse.json(
         { error: `Please wait ${wait} seconds before requesting a new OTP.` },

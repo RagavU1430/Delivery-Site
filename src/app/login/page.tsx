@@ -17,6 +17,7 @@ function LoginForm() {
 
   const isVerified = searchParams.get("verified") === "1";
   const isReset = searchParams.get("reset") === "1";
+  const isOAuthError = searchParams.get("error") === "oauth_failed";
 
   const {
     register,
@@ -28,20 +29,24 @@ function LoginForm() {
 
   const onSubmit = async (values: LoginInput) => {
     setFormError("");
-    const { createClient } = await import("@/lib/supabase/client");
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword({
-      email: values.email,
-      password: values.password,
-    });
+    try {
+      const { createClient } = await import("@/lib/supabase/client");
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithPassword({
+        email: values.email,
+        password: values.password,
+      });
 
-    if (error) {
-      setFormError("Email or password is incorrect");
-      return;
+      if (error) {
+        setFormError("Email or password is incorrect");
+        return;
+      }
+
+      router.push("/");
+      router.refresh();
+    } catch {
+      setFormError("Unable to reach the server. Please try again.");
     }
-
-    router.push("/");
-    router.refresh();
   };
 
   return (
@@ -77,12 +82,12 @@ function LoginForm() {
           </div>
         )}
 
-        {formError && (
+        {(formError || isOAuthError) && (
           <div
             role="alert"
             className="mb-4 rounded-xl border border-error/30 bg-error/10 px-4 py-3 text-sm text-error"
           >
-            {formError}
+            {formError || "Google sign-in failed. Please try again."}
           </div>
         )}
 
@@ -126,7 +131,7 @@ function LoginForm() {
           <div className="h-px flex-1 bg-border" />
         </div>
 
-        <GoogleButton />
+        <GoogleButton onError={(msg) => setFormError(msg)} />
 
         <p className="mt-4 text-center text-sm text-muted">
           New here?{" "}

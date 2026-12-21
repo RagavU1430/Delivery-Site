@@ -78,7 +78,9 @@ export async function POST(request: Request) {
       await admin
         .from("otp_codes")
         .update({ attempts: record.attempts + 1 })
-        .eq("id", record.id);
+        .eq("id", record.id)
+        .eq("used", false)
+        .eq("attempts", record.attempts);
 
       return NextResponse.json(
         { error: "Incorrect OTP. Please try again." },
@@ -94,10 +96,21 @@ export async function POST(request: Request) {
       );
     }
 
-    await admin
+    const { data: claimed } = await admin
       .from("otp_codes")
       .update({ used: true })
-      .eq("id", record.id);
+      .eq("id", record.id)
+      .eq("used", false)
+      .lt("attempts", record.max_attempts)
+      .select("id")
+      .maybeSingle();
+
+    if (!claimed) {
+      return NextResponse.json(
+        { error: "Invalid or expired OTP. Please request a new one." },
+        { status: 400 }
+      );
+    }
 
     const { error: updateError } = await admin.auth.admin.updateUserById(
       payload.userId,

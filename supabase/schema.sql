@@ -28,11 +28,40 @@ create table if not exists public.products (
   image_url text not null,
   stock integer not null default 0 check (stock >= 0),
   category_id uuid not null references public.categories(id) on delete restrict,
+  description text not null default '',
+  maker_story text not null default '',
+  ingredients text not null default '',
+  shelf_life text not null default '',
+  delivery_estimate text not null default '',
   created_at timestamptz not null default now()
 );
 
+-- Upgrade path for databases created before product detail fields existed.
+alter table public.products
+  add column if not exists description text not null default '',
+  add column if not exists maker_story text not null default '',
+  add column if not exists ingredients text not null default '',
+  add column if not exists shelf_life text not null default '',
+  add column if not exists delivery_estimate text not null default '';
+
 create index if not exists products_category_idx on public.products(category_id);
 create index if not exists products_created_idx on public.products(created_at desc);
+
+-- 3b. Product variants (weight/pack sizes with their own price and stock)
+create table if not exists public.product_variants (
+  id uuid primary key default gen_random_uuid(),
+  product_id uuid not null references public.products(id) on delete cascade,
+  label text not null,
+  price integer not null check (price >= 0),
+  stock integer not null default 0 check (stock >= 0),
+  sort_order integer not null default 0,
+  is_default boolean not null default false,
+  created_at timestamptz not null default now(),
+  unique (product_id, label)
+);
+
+create index if not exists product_variants_product_idx
+  on public.product_variants(product_id, sort_order);
 
 -- 4. OTP verifications (server-only via service_role)
 create table if not exists public.otp_codes (
@@ -98,6 +127,15 @@ create policy "Products are publicly readable"
   to anon, authenticated
   using (true);
 
+-- Product variants RLS: publicly readable
+alter table public.product_variants enable row level security;
+
+drop policy if exists "Product variants are publicly readable" on public.product_variants;
+create policy "Product variants are publicly readable"
+  on public.product_variants for select
+  to anon, authenticated
+  using (true);
+
 -- 6. Orders & Order Items
 create table if not exists public.orders (
   id uuid primary key default gen_random_uuid(),
@@ -120,10 +158,19 @@ create table if not exists public.order_items (
   id uuid primary key default gen_random_uuid(),
   order_id uuid not null references public.orders(id) on delete cascade,
   product_id uuid not null references public.products(id) on delete restrict,
+  variant_id uuid references public.product_variants(id) on delete set null,
+  variant_label text,
   product_name text not null,
   unit_price integer not null check (unit_price >= 0),
   quantity integer not null check (quantity > 0)
 );
+
+-- Upgrade path for order_items created before variants existed.
+alter table public.order_items
+  add column if not exists variant_id uuid references public.product_variants(id) on delete set null,
+  add column if not exists variant_label text;
+
+create index if not exists order_items_order_idx on public.order_items(order_id);
 
 alter table public.orders enable row level security;
 alter table public.order_items enable row level security;

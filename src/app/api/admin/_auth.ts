@@ -16,7 +16,7 @@ export async function requireAdmin() {
   }
 
   const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-  if (adminEmail && user.email?.toLowerCase() !== adminEmail) {
+  if (!adminEmail || !user.email || user.email.toLowerCase() !== adminEmail) {
     return {
       user: null,
       errorResponse: NextResponse.json({ error: "Forbidden" }, { status: 403 }),

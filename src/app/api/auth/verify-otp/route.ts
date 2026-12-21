@@ -74,9 +74,11 @@ export async function POST(request: Request) {
       await admin
         .from("otp_codes")
         .update({ attempts: nextAttempts })
-        .eq("id", record.id);
+        .eq("id", record.id)
+        .eq("used", false)
+        .eq("attempts", record.attempts);
 
-      const remaining = record.max_attempts - nextAttempts;
+      const remaining = Math.max(0, record.max_attempts - nextAttempts);
       if (remaining <= 0) {
         return NextResponse.json(
           { error: "Too many wrong attempts. Please request a new OTP." },
@@ -99,11 +101,22 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true });
     }
 
-    // Signup flow: mark used, create verified auth user & profile
-    await admin
+    // Signup flow: atomically claim OTP before creating auth user to prevent double-use races
+    const { data: claimed } = await admin
       .from("otp_codes")
       .update({ used: true })
-      .eq("id", record.id);
+      .eq("id", record.id)
+      .eq("used", false)
+      .lt("attempts", record.max_attempts)
+      .select("id")
+      .maybeSingle();
+
+    if (!claimed) {
+      return NextResponse.json(
+        { error: "Invalid or expired OTP. Please request a new one." },
+        { status: 400 }
+      );
+    }
 
     const payload = record.payload as {
       fullName: string;

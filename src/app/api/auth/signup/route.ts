@@ -56,7 +56,7 @@ export async function POST(request: Request) {
 
     if (existingMobile) {
       return NextResponse.json(
-        { error: "This mobile number is already registered" },
+        { error: "Unable to create an account with these details. Please log in or try different details." },
         { status: 400 }
       );
     }

@@ -3,7 +3,13 @@
 import { useState } from "react";
 import { Button } from "./Button";
 
-export function GoogleButton({ label = "Continue with Google" }: { label?: string }) {
+export function GoogleButton({
+  label = "Continue with Google",
+  onError,
+}: {
+  label?: string;
+  onError?: (message: string) => void;
+}) {
   const [loading, setLoading] = useState(false);
 
   const handleGoogleLogin = async () => {
@@ -22,9 +28,11 @@ export function GoogleButton({ label = "Continue with Google" }: { label?: strin
 
       if (error) {
         setLoading(false);
+        onError?.("Unable to start Google sign-in. Please try again.");
       }
     } catch {
       setLoading(false);
+      onError?.("Unable to start Google sign-in. Please try again.");
     }
   };
 

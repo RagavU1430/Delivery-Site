@@ -4,6 +4,7 @@ import { z } from "zod";
 import { CATALOGUE_TAG } from "@/lib/catalogue";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { checkRateLimit, getClientIp } from "@/lib/utils/rate-limit";
 import { checkoutSchema } from "@/lib/validations/checkout";
 
 const orderRequestSchema = checkoutSchema.extend({
@@ -37,8 +38,38 @@ export async function POST(request: Request) {
       state,
       pincode,
       paymentMethod,
-      items,
+      items: rawItems,
     } = parsed.data;
+
+    const ip = getClientIp(request);
+    const ipLimit = await checkRateLimit({
+      key: `orders:ip:${ip}`,
+      maxRequests: 15,
+      windowSeconds: 900,
+    });
+    if (!ipLimit.allowed) {
+      return NextResponse.json(
+        { error: "Too many orders placed. Please try again later." },
+        { status: 429 }
+      );
+    }
+
+    // Aggregate duplicate productId entries before stock validation
+    const qtyByProduct = new Map<string, number>();
+    for (const item of rawItems) {
+      const nextQty = (qtyByProduct.get(item.productId) ?? 0) + item.quantity;
+      if (nextQty > 50) {
+        return NextResponse.json(
+          { error: "Quantity per product cannot exceed 50." },
+          { status: 400 }
+        );
+      }
+      qtyByProduct.set(item.productId, nextQty);
+    }
+    const items = Array.from(qtyByProduct.entries()).map(([productId, quantity]) => ({
+      productId,
+      quantity,
+    }));
 
     const supabase = await createClient();
     const {
@@ -83,6 +114,34 @@ export async function POST(request: Request) {
     const deliveryFee = subtotal >= 499 ? 0 : 49;
     const total = subtotal + deliveryFee;
 
+    // Atomically decrement stock where sufficient quantity remains
+    const decremented: Array<{ id: string; quantity: number; prevStock: number }> = [];
+    for (const item of items) {
+      const product = productMap.get(item.productId)!;
+      const { data: updatedProduct } = await admin
+        .from("products")
+        .update({ stock: product.stock - item.quantity })
+        .eq("id", product.id)
+        .gte("stock", item.quantity)
+        .eq("stock", product.stock)
+        .select("id")
+        .maybeSingle();
+
+      if (!updatedProduct) {
+        // Roll back previously decremented items in this request
+        await Promise.all(
+          decremented.map((d) =>
+            admin.from("products").update({ stock: d.prevStock }).eq("id", d.id)
+          )
+        );
+        return NextResponse.json(
+          { error: `${product.name} stock changed. Please refresh your cart and try again.` },
+          { status: 409 }
+        );
+      }
+      decremented.push({ id: product.id, quantity: item.quantity, prevStock: product.stock });
+    }
+
     const { data: order, error: orderError } = await admin
       .from("orders")
       .insert({
@@ -103,6 +162,11 @@ export async function POST(request: Request) {
       .single();
 
     if (orderError || !order) {
+      await Promise.all(
+        decremented.map((d) =>
+          admin.from("products").update({ stock: d.prevStock }).eq("id", d.id)
+        )
+      );
       return NextResponse.json(
         { error: "Unable to place order. Please try again." },
         { status: 500 }
@@ -121,17 +185,6 @@ export async function POST(request: Request) {
     });
 
     await admin.from("order_items").insert(orderItems);
-
-    // Decrement product stock
-    await Promise.all(
-      items.map((item) => {
-        const product = productMap.get(item.productId)!;
-        return admin
-          .from("products")
-          .update({ stock: Math.max(0, product.stock - item.quantity) })
-          .eq("id", product.id);
-      })
-    );
 
     revalidateTag(CATALOGUE_TAG);
 
