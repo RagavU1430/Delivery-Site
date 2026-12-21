@@ -123,7 +123,7 @@ from (
       '6 months stored in an airtight jar.'
     ),
     (
-      'rasam-powder',
+      'roasted-rasam-powder',
       'Fragrant pepper-cumin rasam powder, ground fine.',
       'Peppercorns, cumin and coriander roasted until fragrant, ground fine and finished with curry leaf — a spoonful turns tamarind water into rasam.',
       'Coriander, pepper, cumin, toor dal, curry leaf, turmeric, salt.',
@@ -176,8 +176,8 @@ from (
     ('homemade-sambar-masala', '100 g', 189, 20, 0, true),
     ('homemade-sambar-masala', '250 g', 419, 15, 1, false),
 
-    ('rasam-powder', '100 g', 179, 16, 0, true),
-    ('rasam-powder', '250 g', 399, 12, 1, false)
+    ('roasted-rasam-powder', '100 g', 179, 16, 0, true),
+    ('roasted-rasam-powder', '250 g', 399, 12, 1, false)
 ) as v(product_slug, label, price, stock, sort_order, is_default)
 join public.products p on p.slug = v.product_slug
 on conflict (product_id, label) do update
