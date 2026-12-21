@@ -30,6 +30,7 @@ import { formatPrice } from "@/lib/utils/format";
 import type { AdminAuditEntry } from "@/types/database";
 import {
   IST_TIME_ZONE,
+  LOW_STOCK_THRESHOLD,
   parseDateValue,
   type AdminStats,
   type CustomerStats,

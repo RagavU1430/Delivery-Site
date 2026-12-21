@@ -26,7 +26,7 @@ export async function isAdminEmail(email?: string | null): Promise<boolean> {
   }
 }
 
-export async function requireAdmin() {
+export async function requireAdmin(_request?: Request) {
   const supabase = await createClient();
   const {
     data: { user },

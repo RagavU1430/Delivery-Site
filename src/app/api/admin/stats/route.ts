@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { AdminAuditEntry } from "@/types/database";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requireAdmin } from "../_auth";
 import {
   CANCELLED_ORDER_STATUS,
   DELIVERED_ORDER_STATUS,
