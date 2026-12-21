@@ -10,7 +10,7 @@ export async function GET() {
   const { data, error } = await admin
     .from("orders")
     .select(
-      "id, user_id, full_name, mobile, address_line, city, state, pincode, payment_method, subtotal, delivery_fee, total, status, created_at, order_items(id, product_id, product_name, unit_price, quantity)"
+      "id, user_id, full_name, mobile, address_line, city, state, pincode, payment_method, subtotal, delivery_fee, total, status, created_at, order_items(id, product_id, variant_id, variant_label, product_name, unit_price, quantity)"
     )
     .order("created_at", { ascending: false });
 

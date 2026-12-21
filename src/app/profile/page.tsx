@@ -8,17 +8,25 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
   ArrowLeft,
+  ArrowRight,
   CheckCircle2,
   LogOut,
-  MapPin,
   Package,
-  ShoppingBag,
   User as UserIcon,
 } from "lucide-react";
 import { indianMobileSchema } from "@/lib/validations/auth";
-import { formatPrice } from "@/lib/utils/format";
+import {
+  ORDER_HISTORY_SELECT,
+  ORDER_PRODUCT_SELECT,
+  collectOrderProductIds,
+  toProductMap,
+  type OrderProductMap,
+} from "@/lib/orders";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { Footer } from "@/components/layout/Footer";
+import { OrderHistoryList } from "@/components/orders/OrderHistoryList";
+import type { Order, Product } from "@/types/database";
 
 const profileSchema = z.object({
   fullName: z
@@ -31,56 +39,13 @@ const profileSchema = z.object({
 
 type ProfileFormInput = z.infer<typeof profileSchema>;
 
-interface OrderItemRow {
-  id: string;
-  product_id: string;
-  product_name: string;
-  unit_price: number;
-  quantity: number;
-}
-
-interface OrderRow {
-  id: string;
-  created_at: string;
-  status: string;
-  payment_method: string;
-  subtotal: number;
-  delivery_fee: number;
-  total: number;
-  address_line: string;
-  city: string;
-  state: string;
-  pincode: string;
-  order_items: OrderItemRow[];
-}
-
-function formatOrderDate(iso: string): string {
-  try {
-    return new Date(iso).toLocaleDateString("en-IN", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
-  } catch {
-    return iso;
-  }
-}
-
-function formatPaymentMethod(method: string): string {
-  const map: Record<string, string> = {
-    cod: "Cash on Delivery",
-    upi: "UPI",
-    card: "Card",
-  };
-  return map[method.toLowerCase()] ?? method.toUpperCase();
-}
-
 export default function ProfilePage() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [loggingOut, setLoggingOut] = useState(false);
   const [email, setEmail] = useState("");
-  const [orders, setOrders] = useState<OrderRow[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [products, setProducts] = useState<OrderProductMap>({});
   const [ordersError, setOrdersError] = useState("");
   const [formError, setFormError] = useState("");
   const [saveSuccess, setSaveSuccess] = useState("");
@@ -121,9 +86,7 @@ export default function ProfilePage() {
           .maybeSingle(),
         supabase
           .from("orders")
-          .select(
-            "id, created_at, status, payment_method, subtotal, delivery_fee, total, address_line, city, state, pincode, order_items(id, product_id, product_name, unit_price, quantity)"
-          )
+          .select(ORDER_HISTORY_SELECT)
           .eq("user_id", user.id)
           .order("created_at", { ascending: false }),
       ]);
@@ -150,9 +113,23 @@ export default function ProfilePage() {
       if (ordersRes.error) {
         setOrdersError("Unable to load your orders right now.");
       } else {
-        setOrders((ordersRes.data as OrderRow[]) ?? []);
+        const loadedOrders = (ordersRes.data as Order[] | null) ?? [];
+        setOrders(loadedOrders);
+
+        // Product details power thumbnails, product links and "Buy again".
+        const productIds = collectOrderProductIds(loadedOrders);
+        if (productIds.length > 0) {
+          const { data: productData } = await supabase
+            .from("products")
+            .select(ORDER_PRODUCT_SELECT)
+            .in("id", productIds);
+
+          if (!active) return;
+          setProducts(toProductMap((productData as Product[] | null) ?? []));
+        }
       }
 
+      if (!active) return;
       setLoading(false);
     };
 
@@ -375,7 +352,7 @@ export default function ProfilePage() {
               aria-labelledby="order-history-heading"
               className="lg:col-span-7 space-y-4"
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <div className="flex items-center gap-2.5">
                   <span className="h-9 w-9 rounded-xl bg-white border border-border flex items-center justify-center text-accent shrink-0">
                     <Package className="h-4 w-4" aria-hidden="true" />
@@ -387,10 +364,20 @@ export default function ProfilePage() {
                     Order history
                   </h2>
                 </div>
-                {orders.length > 0 && (
-                  <span className="text-sm text-muted">
-                    {orders.length} {orders.length === 1 ? "order" : "orders"}
-                  </span>
+
+                {orders.length > 0 && !ordersError && (
+                  <div className="flex items-center gap-1 sm:gap-2">
+                    <span className="text-sm text-muted">
+                      {orders.length} {orders.length === 1 ? "order" : "orders"}
+                    </span>
+                    <Link
+                      href="/orders"
+                      className="min-h-[44px] inline-flex items-center gap-1 rounded-xl px-2 text-sm font-medium text-accent hover:text-accent-hover hover:underline"
+                    >
+                      <span>View all</span>
+                      <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </Link>
+                  </div>
                 )}
               </div>
 
@@ -401,92 +388,20 @@ export default function ProfilePage() {
                 >
                   {ordersError}
                 </div>
-              ) : orders.length === 0 ? (
-                <div className="bg-white border border-border rounded-xl p-8 text-center">
-                  <div className="mx-auto mb-3 h-11 w-11 rounded-xl bg-background border border-border flex items-center justify-center text-muted">
-                    <ShoppingBag className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <p className="text-base font-medium text-foreground">
-                    No orders yet
-                  </p>
-                  <p className="mt-1 text-sm text-muted mb-5">
-                    Explore our homemade essentials and place your first order.
-                  </p>
-                  <Link href="/products" className="inline-block">
-                    <Button>Browse products</Button>
-                  </Link>
-                </div>
               ) : (
-                <div className="space-y-4">
-                  {orders.map((order) => (
-                    <article
-                      key={order.id}
-                      className="bg-white border border-border rounded-xl p-4 sm:p-5 space-y-4"
-                    >
-                      <div className="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-border">
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-foreground">
-                            Order #{order.id.slice(0, 8).toUpperCase()}
-                          </p>
-                          <p className="mt-0.5 text-xs text-muted">
-                            {formatOrderDate(order.created_at)} ·{" "}
-                            {formatPaymentMethod(order.payment_method)}
-                          </p>
-                        </div>
-
-                        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium capitalize bg-background border border-border text-foreground">
-                          {order.status}
-                        </span>
-                      </div>
-
-                      {order.order_items && order.order_items.length > 0 && (
-                        <ul className="space-y-2 text-sm">
-                          {order.order_items.map((item) => (
-                            <li
-                              key={item.id}
-                              className="flex items-start justify-between gap-3"
-                            >
-                              <span className="text-foreground min-w-0 break-words">
-                                {item.product_name}{" "}
-                                <span className="text-muted">
-                                  × {item.quantity}
-                                </span>
-                              </span>
-                              <span className="text-foreground font-medium shrink-0">
-                                {formatPrice(item.unit_price * item.quantity)}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-
-                      <div className="pt-3 border-t border-border flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                        <div className="flex items-start gap-1.5 text-xs text-muted min-w-0">
-                          <MapPin
-                            className="h-3.5 w-3.5 shrink-0 mt-0.5"
-                            aria-hidden="true"
-                          />
-                          <span className="break-words">
-                            {order.address_line}, {order.city}, {order.state} –{" "}
-                            {order.pincode}
-                          </span>
-                        </div>
-
-                        <div className="flex items-baseline justify-between sm:justify-end gap-2 shrink-0">
-                          <span className="text-xs text-muted">Total</span>
-                          <span className="text-base font-semibold text-foreground">
-                            {formatPrice(order.total)}
-                          </span>
-                        </div>
-                      </div>
-                    </article>
-                  ))}
-                </div>
+                <OrderHistoryList
+                  orders={orders}
+                  products={products}
+                  limit={3}
+                  compact
+                />
               )}
             </section>
           </div>
         )}
       </main>
+
+      <Footer />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Search, ShoppingBag, User } from "lucide-react";
+import { Package, Search, ShoppingBag, User } from "lucide-react";
 
 interface NavbarProps {
   search: string;
@@ -64,14 +64,24 @@ export function Navbar({
             </Link>
 
             {isLoggedIn ? (
-              <Link
-                href="/profile"
-                aria-label="Your profile"
-                title="Profile"
-                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-foreground hover:bg-border/40 transition-colors"
-              >
-                <User className="h-5 w-5" aria-hidden="true" />
-              </Link>
+              <>
+                <Link
+                  href="/orders"
+                  aria-label="Your orders"
+                  title="Orders"
+                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-foreground hover:bg-border/40 transition-colors"
+                >
+                  <Package className="h-5 w-5" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/profile"
+                  aria-label="Your profile"
+                  title="Profile"
+                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-foreground hover:bg-border/40 transition-colors"
+                >
+                  <User className="h-5 w-5" aria-hidden="true" />
+                </Link>
+              </>
             ) : (
               <Link
                 href="/login"

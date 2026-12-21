@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/Button";
 export default function NotFound() {
   return (
     <main className="min-h-screen bg-artisanal flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-[420px] bg-white/95 backdrop-blur-[2px] border border-border rounded-xl p-6 sm:p-8 text-center">
+      <div className="w-full max-w-[420px] bg-white border border-border rounded-xl p-6 sm:p-8 text-center">
         <p className="text-sm font-medium tracking-widest text-accent uppercase">
           404
         </p>

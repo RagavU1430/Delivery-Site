@@ -23,6 +23,15 @@ interface AdminCategory {
   slug: string;
 }
 
+interface AdminProductVariant {
+  id?: string;
+  label: string;
+  price: number;
+  stock: number;
+  sort_order?: number;
+  is_default?: boolean;
+}
+
 interface AdminProduct {
   id: string;
   name: string;
@@ -32,16 +41,30 @@ interface AdminProduct {
   category_id: string;
   image_url: string;
   categories?: { id?: string; name: string; slug?: string } | null;
+  description?: string;
+  maker_story?: string;
+  ingredients?: string;
+  shelf_life?: string;
+  delivery_estimate?: string;
+  variants?: AdminProductVariant[];
 }
 
 interface AdminOrderItem {
   id: string;
   product_id: string | null;
+  variant_label?: string | null;
   product_name?: string;
   name?: string;
   quantity: number;
   unit_price?: number;
   price?: number;
+}
+
+interface VariantDraft {
+  label: string;
+  price: string;
+  stock: string;
+  is_default: boolean;
 }
 
 interface AdminOrder {
@@ -76,6 +99,44 @@ function toSlug(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+function AdminTextarea({
+  id,
+  label,
+  value,
+  onChange,
+  placeholder,
+  rows = 3,
+  hint,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  rows?: number;
+  hint?: string;
+}) {
+  return (
+    <div>
+      <label
+        htmlFor={id}
+        className="block text-sm font-medium text-foreground mb-1.5"
+      >
+        {label}
+      </label>
+      <textarea
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        rows={rows}
+        className="w-full rounded-xl bg-white border border-border px-3.5 py-2.5 text-base text-foreground placeholder:text-muted/70 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 resize-y"
+      />
+      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
+    </div>
+  );
+}
+
 export default function AdminPage() {
   const [tab, setTab] = useState<AdminTab>("products");
   const [loading, setLoading] = useState(true);
@@ -95,6 +156,12 @@ export default function AdminPage() {
   const [prodStock, setProdStock] = useState("");
   const [prodCategoryId, setProdCategoryId] = useState("");
   const [prodImageUrl, setProdImageUrl] = useState(DEFAULT_PRODUCT_IMAGE);
+  const [prodDescription, setProdDescription] = useState("");
+  const [prodMakerStory, setProdMakerStory] = useState("");
+  const [prodIngredients, setProdIngredients] = useState("");
+  const [prodShelfLife, setProdShelfLife] = useState("");
+  const [prodDeliveryEstimate, setProdDeliveryEstimate] = useState("");
+  const [prodVariants, setProdVariants] = useState<VariantDraft[]>([]);
   const [savingProduct, setSavingProduct] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
@@ -167,6 +234,12 @@ export default function AdminPage() {
     setProdStock("20");
     setProdCategoryId(categories[0]?.id || "");
     setProdImageUrl(DEFAULT_PRODUCT_IMAGE);
+    setProdDescription("");
+    setProdMakerStory("");
+    setProdIngredients("");
+    setProdShelfLife("");
+    setProdDeliveryEstimate("");
+    setProdVariants([]);
     setBannerError("");
     setModalOpen(true);
   };
@@ -178,8 +251,64 @@ export default function AdminPage() {
     setProdStock(String(product.stock));
     setProdCategoryId(product.category_id);
     setProdImageUrl(product.image_url || DEFAULT_PRODUCT_IMAGE);
+    setProdDescription(product.description ?? "");
+    setProdMakerStory(product.maker_story ?? "");
+    setProdIngredients(product.ingredients ?? "");
+    setProdShelfLife(product.shelf_life ?? "");
+    setProdDeliveryEstimate(product.delivery_estimate ?? "");
+    const seededVariants: VariantDraft[] = [...(product.variants ?? [])]
+      .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+      .map((variant) => ({
+        label: variant.label,
+        price: String(variant.price),
+        stock: String(variant.stock),
+        is_default: Boolean(variant.is_default),
+      }));
+    if (
+      seededVariants.length > 0 &&
+      !seededVariants.some((variant) => variant.is_default)
+    ) {
+      seededVariants[0] = { ...seededVariants[0], is_default: true };
+    }
+    setProdVariants(seededVariants);
     setBannerError("");
     setModalOpen(true);
+  };
+
+  const addVariantDraft = () => {
+    setProdVariants((prev) => [
+      ...prev,
+      {
+        label: "",
+        price: prev.length === 0 ? prodPrice : "",
+        stock: "0",
+        is_default: prev.length === 0,
+      },
+    ]);
+  };
+
+  const updateVariantDraft = (index: number, patch: Partial<VariantDraft>) => {
+    setProdVariants((prev) =>
+      prev.map((variant, i) =>
+        i === index ? { ...variant, ...patch } : variant
+      )
+    );
+  };
+
+  const setDefaultVariantDraft = (index: number) => {
+    setProdVariants((prev) =>
+      prev.map((variant, i) => ({ ...variant, is_default: i === index }))
+    );
+  };
+
+  const removeVariantDraft = (index: number) => {
+    setProdVariants((prev) => {
+      const next = prev.filter((_, i) => i !== index);
+      if (next.length > 0 && !next.some((variant) => variant.is_default)) {
+        next[0] = { ...next[0], is_default: true };
+      }
+      return next;
+    });
   };
 
   const handleSaveProduct = async (e: FormEvent) => {
@@ -187,21 +316,102 @@ export default function AdminPage() {
     setBannerError("");
     setBannerSuccess("");
 
-    const priceNum = Number(prodPrice);
-    const stockNum = Number(prodStock);
-    if (!prodName.trim() || !prodCategoryId || Number.isNaN(priceNum) || Number.isNaN(stockNum)) {
-      setBannerError("Please fill in valid product name, price, stock, and category.");
+    if (!prodName.trim() || !prodCategoryId) {
+      setBannerError("Please fill in a valid product name and category.");
       return;
     }
+
+    const hasVariants = prodVariants.length > 0;
+    const variantsPayload: Array<{
+      label: string;
+      price: number;
+      stock: number;
+      is_default: boolean;
+    }> = [];
+
+    if (hasVariants) {
+      const seenLabels = new Set<string>();
+      for (const draft of prodVariants) {
+        const label = draft.label.trim();
+        if (!label) {
+          setBannerError("Every pack variant needs a label.");
+          return;
+        }
+        if (seenLabels.has(label.toLowerCase())) {
+          setBannerError(`Duplicate pack variant label "${label}".`);
+          return;
+        }
+        const variantPrice = Number(draft.price);
+        const variantStock = Number(draft.stock);
+        if (
+          draft.price.trim() === "" ||
+          !Number.isInteger(variantPrice) ||
+          variantPrice < 0
+        ) {
+          setBannerError(`Enter a valid whole-number price for "${label}".`);
+          return;
+        }
+        if (
+          draft.stock.trim() === "" ||
+          !Number.isInteger(variantStock) ||
+          variantStock < 0
+        ) {
+          setBannerError(`Enter a valid whole-number stock for "${label}".`);
+          return;
+        }
+        seenLabels.add(label.toLowerCase());
+        variantsPayload.push({
+          label,
+          price: variantPrice,
+          stock: variantStock,
+          is_default: Boolean(draft.is_default),
+        });
+      }
+
+      if (!variantsPayload.some((variant) => variant.is_default)) {
+        variantsPayload[0] = { ...variantsPayload[0], is_default: true };
+      }
+    } else {
+      const priceNum = Number(prodPrice);
+      const stockNum = Number(prodStock);
+      if (
+        prodPrice.trim() === "" ||
+        prodStock.trim() === "" ||
+        !Number.isInteger(priceNum) ||
+        !Number.isInteger(stockNum) ||
+        priceNum < 0 ||
+        stockNum < 0
+      ) {
+        setBannerError("Please fill in a valid whole-number price and stock.");
+        return;
+      }
+    }
+
+    // With pack variants the product mirrors the default pack price and the
+    // total stock across packs; without variants the base price/stock apply.
+    const defaultVariant =
+      variantsPayload.find((variant) => variant.is_default) ?? variantsPayload[0];
+    const price = hasVariants
+      ? defaultVariant.price
+      : Math.round(Number(prodPrice));
+    const stock = hasVariants
+      ? variantsPayload.reduce((sum, variant) => sum + variant.stock, 0)
+      : Math.round(Number(prodStock));
 
     setSavingProduct(true);
     try {
       const payload = {
         name: prodName.trim(),
-        price: Math.max(0, Math.round(priceNum)),
-        stock: Math.max(0, Math.round(stockNum)),
+        price,
+        stock,
         category_id: prodCategoryId,
         image_url: prodImageUrl.trim() || DEFAULT_PRODUCT_IMAGE,
+        description: prodDescription.trim(),
+        maker_story: prodMakerStory.trim(),
+        ingredients: prodIngredients.trim(),
+        shelf_life: prodShelfLife.trim(),
+        delivery_estimate: prodDeliveryEstimate.trim(),
+        variants: variantsPayload,
       };
 
       const res = await fetch(
@@ -605,8 +815,11 @@ export default function AdminPage() {
                           className="flex items-center justify-between gap-2 text-muted"
                         >
                           <span className="truncate">
-                            {item.product_name || item.name || "Item"} ×{" "}
-                            {item.quantity}
+                            {item.product_name || item.name || "Item"}
+                            {item.variant_label
+                              ? ` (${item.variant_label})`
+                              : ""}{" "}
+                            × {item.quantity}
                           </span>
                           <span className="shrink-0 font-medium text-foreground">
                             {formatPrice((item.unit_price ?? item.price ?? 0) * item.quantity)}

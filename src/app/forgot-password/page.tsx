@@ -150,7 +150,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <main className="min-h-screen bg-artisanal flex items-center justify-center px-4 py-8 sm:py-10">
-      <div className="w-full max-w-[420px] bg-white/95 backdrop-blur-[2px] border border-border rounded-xl p-5 sm:p-8">
+      <div className="w-full max-w-[420px] bg-white border border-border rounded-xl p-5 sm:p-8">
         <div className="mb-6">
           <Link
             href="/products"

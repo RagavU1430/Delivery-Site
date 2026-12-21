@@ -1,40 +1,57 @@
 "use client";
 
 import { memo, useRef } from "react";
+import Link from "next/link";
 import type { Product } from "@/types/database";
 import { formatPrice } from "@/lib/utils/format";
 
 interface ProductCardProps {
   product: Product;
   onAdd: (product: Product, sourceEl?: HTMLElement | null) => void;
+  priority?: boolean;
 }
 
 export const ProductCard = memo(function ProductCard({
   product,
   onAdd,
+  priority = false,
 }: ProductCardProps) {
   const isOutOfStock = product.stock <= 0;
   const imgRef = useRef<HTMLImageElement>(null);
+  const productHref = `/products/${product.slug}`;
 
   return (
-    <article className="bg-white border border-border rounded-xl overflow-hidden flex flex-col">
-      <div className="aspect-square w-full bg-background overflow-hidden">
+    <article className="group bg-white border border-border rounded-xl overflow-hidden flex flex-col [contain:layout_style]">
+      <Link
+        href={productHref}
+        prefetch={false}
+        tabIndex={-1}
+        aria-hidden="true"
+        className="block aspect-square w-full bg-background overflow-hidden"
+      >
         <img
           ref={imgRef}
           src={product.image_url}
           alt={product.name}
           width={400}
           height={400}
-          loading="lazy"
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
           decoding="async"
           draggable={false}
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover md:transition-transform md:duration-300 md:group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         />
-      </div>
+      </Link>
 
       <div className="p-2.5 sm:p-4 flex flex-col gap-2">
         <h2 className="text-sm sm:text-base font-medium text-foreground truncate">
-          {product.name}
+          <Link
+            href={productHref}
+            prefetch={false}
+            className="transition-colors hover:text-accent"
+          >
+            {product.name}
+          </Link>
         </h2>
 
         <div className="flex items-center justify-between gap-1.5 sm:gap-2">

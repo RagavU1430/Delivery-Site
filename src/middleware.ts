@@ -7,7 +7,8 @@ function isProtectedRoute(pathname: string): boolean {
   return (
     pathname === "/" ||
     pathname.startsWith("/complete-profile") ||
-    pathname.startsWith("/profile")
+    pathname.startsWith("/profile") ||
+    pathname.startsWith("/orders")
   );
 }
 

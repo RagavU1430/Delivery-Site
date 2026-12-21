@@ -408,11 +408,12 @@ export function ProductGrid({
                   isUpdating ? "opacity-60 pointer-events-none" : "opacity-100"
                 }`}
               >
-                {products.map((product) => (
+                {products.map((product, index) => (
                   <ProductCard
                     key={product.id}
                     product={product}
                     onAdd={handleAddToCart}
+                    priority={index < 4}
                   />
                 ))}
               </div>

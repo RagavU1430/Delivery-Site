@@ -88,7 +88,7 @@ function VerifyEmailForm() {
   if (!email) {
     return (
       <main className="min-h-screen bg-artisanal flex items-center justify-center px-4 py-8 sm:py-10">
-        <div className="w-full max-w-[420px] bg-white/95 backdrop-blur-[2px] border border-border rounded-xl p-5 sm:p-8 text-center">
+        <div className="w-full max-w-[420px] bg-white border border-border rounded-xl p-5 sm:p-8 text-center">
           <h1 className="font-serif text-2xl font-semibold text-foreground">
             Verification required
           </h1>

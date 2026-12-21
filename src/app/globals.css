@@ -42,12 +42,20 @@
 
 .bg-artisanal {
   background-color: #FAF7F2;
-  background-image:
-    radial-gradient(circle at 18% 12%, rgba(181, 87, 58, 0.045) 0%, transparent 45%),
-    radial-gradient(circle at 85% 82%, rgba(212, 163, 115, 0.06) 0%, transparent 48%),
-    url("/images/bg-warm-linen.svg");
-  background-repeat: no-repeat, no-repeat, repeat;
-  background-size: 100% 100%, 100% 100%, 280px 280px;
+  background-image: url("/images/bg-warm-linen.svg");
+  background-repeat: repeat;
+  background-size: 280px 280px;
+}
+
+@media (min-width: 768px) {
+  .bg-artisanal {
+    background-image:
+      radial-gradient(circle at 18% 12%, rgba(181, 87, 58, 0.045) 0%, transparent 45%),
+      radial-gradient(circle at 85% 82%, rgba(212, 163, 115, 0.06) 0%, transparent 48%),
+      url("/images/bg-warm-linen.svg");
+    background-repeat: no-repeat, no-repeat, repeat;
+    background-size: 100% 100%, 100% 100%, 280px 280px;
+  }
 }
 
 /* Hide scrollbar for horizontal category chips */

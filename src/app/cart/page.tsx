@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, CheckCircle2, Minus, Plus, Trash2, User } from "lucide-react";
 import { useCart } from "@/lib/cart/use-cart";
+import { cartItemKey } from "@/lib/cart/cart-storage";
 import { formatPrice } from "@/lib/utils/format";
 import {
   checkoutSchema,
@@ -138,6 +139,7 @@ export default function CartPage() {
           ...values,
           items: items.map((item) => ({
             productId: item.productId,
+            variantId: item.variantId ?? null,
             quantity: item.quantity,
           })),
         }),
@@ -199,9 +201,14 @@ export default function CartPage() {
               </span>
             </p>
           </div>
-          <div className="mt-6">
-            <Link href="/products">
+          <div className="mt-6 space-y-3">
+            <Link href="/products" className="block">
               <Button fullWidth>Continue shopping</Button>
+            </Link>
+            <Link href="/orders" className="block">
+              <Button variant="outline" fullWidth>
+                View your orders
+              </Button>
             </Link>
           </div>
         </div>
@@ -251,65 +258,77 @@ export default function CartPage() {
             <div className="lg:col-span-2 space-y-6">
               {/* Cart items */}
               <section aria-label="Cart items" className="space-y-3">
-                {items.map((item) => (
-                  <div
-                    key={item.productId}
-                    className="bg-white border border-border rounded-xl p-3 sm:p-4 flex items-center gap-3 sm:gap-4"
-                  >
-                    <img
-                      src={item.image_url}
-                      alt={item.name}
-                      className="h-16 w-16 sm:h-20 sm:w-20 rounded-xl object-cover bg-background shrink-0 border border-border"
-                    />
+                {items.map((item) => {
+                  const lineKey = cartItemKey(item);
+                  const itemLabel = item.variantLabel
+                    ? `${item.name} (${item.variantLabel})`
+                    : item.name;
 
-                    <div className="flex-1 min-w-0">
-                      <h2 className="text-base font-medium text-foreground truncate">
-                        {item.name}
-                      </h2>
-                      <p className="mt-1 text-base font-semibold text-foreground">
-                        {formatPrice(item.price)}
-                      </p>
+                  return (
+                    <div
+                      key={lineKey}
+                      className="bg-white border border-border rounded-xl p-3 sm:p-4 flex items-center gap-3 sm:gap-4"
+                    >
+                      <img
+                        src={item.image_url}
+                        alt={item.name}
+                        className="h-16 w-16 sm:h-20 sm:w-20 rounded-xl object-cover bg-background shrink-0 border border-border"
+                      />
 
-                      <div className="mt-2 flex items-center justify-between gap-2">
-                        <div className="inline-flex items-center border border-border rounded-xl bg-background">
+                      <div className="flex-1 min-w-0">
+                        <h2 className="text-base font-medium text-foreground truncate">
+                          {item.name}
+                        </h2>
+                        {item.variantLabel && (
+                          <p className="mt-0.5 text-xs font-medium text-muted truncate">
+                            {item.variantLabel}
+                          </p>
+                        )}
+                        <p className="mt-1 text-base font-semibold text-foreground">
+                          {formatPrice(item.price)}
+                        </p>
+
+                        <div className="mt-2 flex items-center justify-between gap-2">
+                          <div className="inline-flex items-center border border-border rounded-xl bg-background">
+                            <button
+                              type="button"
+                              aria-label={`Decrease quantity of ${itemLabel}`}
+                              onClick={() =>
+                                updateQuantity(lineKey, item.quantity - 1)
+                              }
+                              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-foreground hover:bg-border/40 rounded-l-xl"
+                            >
+                              <Minus className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                            <span className="px-2 text-sm font-medium text-foreground min-w-[28px] text-center">
+                              {item.quantity}
+                            </span>
+                            <button
+                              type="button"
+                              aria-label={`Increase quantity of ${itemLabel}`}
+                              disabled={item.quantity >= item.stock}
+                              onClick={() =>
+                                updateQuantity(lineKey, item.quantity + 1)
+                              }
+                              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-foreground hover:bg-border/40 rounded-r-xl disabled:opacity-40"
+                            >
+                              <Plus className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                          </div>
+
                           <button
                             type="button"
-                            aria-label={`Decrease quantity of ${item.name}`}
-                            onClick={() =>
-                              updateQuantity(item.productId, item.quantity - 1)
-                            }
-                            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-foreground hover:bg-border/40 rounded-l-xl"
+                            aria-label={`Remove ${itemLabel}`}
+                            onClick={() => removeItem(lineKey)}
+                            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-muted hover:text-error transition-colors"
                           >
-                            <Minus className="h-4 w-4" aria-hidden="true" />
-                          </button>
-                          <span className="px-2 text-sm font-medium text-foreground min-w-[28px] text-center">
-                            {item.quantity}
-                          </span>
-                          <button
-                            type="button"
-                            aria-label={`Increase quantity of ${item.name}`}
-                            disabled={item.quantity >= item.stock}
-                            onClick={() =>
-                              updateQuantity(item.productId, item.quantity + 1)
-                            }
-                            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-foreground hover:bg-border/40 rounded-r-xl disabled:opacity-40"
-                          >
-                            <Plus className="h-4 w-4" aria-hidden="true" />
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </button>
                         </div>
-
-                        <button
-                          type="button"
-                          aria-label={`Remove ${item.name}`}
-                          onClick={() => removeItem(item.productId)}
-                          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-muted hover:text-error transition-colors"
-                        >
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </section>
 
               {/* Billing & Delivery */}
@@ -481,11 +500,13 @@ export default function CartPage() {
               <div className="space-y-2 border-b border-border pb-4 text-sm">
                 {items.map((item) => (
                   <div
-                    key={item.productId}
+                    key={cartItemKey(item)}
                     className="flex items-center justify-between gap-2"
                   >
                     <span className="text-muted truncate">
-                      {item.name} × {item.quantity}
+                      {item.name}
+                      {item.variantLabel ? ` (${item.variantLabel})` : ""} ×{" "}
+                      {item.quantity}
                     </span>
                     <span className="font-medium text-foreground shrink-0">
                       {formatPrice(item.price * item.quantity)}

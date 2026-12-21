@@ -4,6 +4,15 @@ import { z } from "zod";
 import { CATALOGUE_TAG } from "@/lib/catalogue";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin, slugify } from "../_auth";
+import {
+  deriveProductPricing,
+  normalizeVariantInputs,
+  productDetailFieldsSchema,
+  PRODUCT_SELECT,
+  variantsSchema,
+  withSortedVariants,
+  type ProductVariantRow,
+} from "./_shared";
 
 const createProductSchema = z.object({
   name: z.string().trim().min(1, "Product name is required").max(120),
@@ -18,10 +27,9 @@ const createProductSchema = z.object({
     .min(0, "Stock must be 0 or more"),
   category_id: z.string().uuid("Select a valid category"),
   image_url: z.string().trim().min(1, "Image URL is required"),
+  ...productDetailFieldsSchema,
+  variants: variantsSchema.optional(),
 });
-
-const PRODUCT_SELECT =
-  "id, name, slug, price, image_url, stock, category_id, created_at, categories(id, name, slug)";
 
 export async function GET() {
   const { errorResponse } = await requireAdmin();
@@ -40,7 +48,9 @@ export async function GET() {
     );
   }
 
-  return NextResponse.json({ products: data ?? [] });
+  const rows =
+    (data as Array<{ variants?: ProductVariantRow[] | null }> | null) ?? [];
+  return NextResponse.json({ products: rows.map(withSortedVariants) });
 }
 
 export async function POST(request: Request) {
@@ -59,32 +69,56 @@ export async function POST(request: Request) {
     }
 
     const { name, price, stock, category_id, image_url } = parsed.data;
-    const hasExplicitSlug = Boolean(parsed.data.slug && parsed.data.slug.length > 0);
+    const details = {
+      description: (parsed.data.description ?? "").trim(),
+      maker_story: (parsed.data.maker_story ?? "").trim(),
+      ingredients: (parsed.data.ingredients ?? "").trim(),
+      shelf_life: (parsed.data.shelf_life ?? "").trim(),
+      delivery_estimate: (parsed.data.delivery_estimate ?? "").trim(),
+    };
+
+    const variants = normalizeVariantInputs(parsed.data.variants ?? []);
+    // With pack variants the product mirrors its default pack price and the
+    // total stock across packs; without variants it keeps the base price/stock.
+    const derivedPricing = deriveProductPricing(variants);
+    const productPrice = derivedPricing ? derivedPricing.price : price;
+    const productStock = derivedPricing ? derivedPricing.stock : stock;
+
+    const hasExplicitSlug = Boolean(
+      parsed.data.slug && parsed.data.slug.length > 0
+    );
     let slug = slugify(hasExplicitSlug ? parsed.data.slug! : name);
     if (!slug) {
       slug = `product-${Date.now().toString(36)}`;
     }
 
     const admin = createAdminClient();
-    let { data, error } = await admin
-      .from("products")
-      .insert({ name, slug, price, stock, category_id, image_url })
-      .select(PRODUCT_SELECT)
-      .single();
+    const insertProduct = (productSlug: string) =>
+      admin
+        .from("products")
+        .insert({
+          name,
+          slug: productSlug,
+          price: productPrice,
+          stock: productStock,
+          category_id,
+          image_url,
+          ...details,
+        })
+        .select("id")
+        .single();
+
+    let { data: created, error } = await insertProduct(slug);
 
     if (error?.code === "23505" && !hasExplicitSlug) {
       slug = `${slug}-${Date.now().toString(36)}`;
-      const retry = await admin
-        .from("products")
-        .insert({ name, slug, price, stock, category_id, image_url })
-        .select(PRODUCT_SELECT)
-        .single();
-      data = retry.data;
+      const retry = await insertProduct(slug);
+      created = retry.data;
       error = retry.error;
     }
 
-    if (error) {
-      if (error.code === "23505") {
+    if (error || !created) {
+      if (error?.code === "23505") {
         return NextResponse.json(
           { error: "A product with this slug already exists" },
           { status: 409 }
@@ -96,8 +130,44 @@ export async function POST(request: Request) {
       );
     }
 
+    const productId = (created as { id: string }).id;
+
+    if (variants.length > 0) {
+      const { error: variantsError } = await admin
+        .from("product_variants")
+        .insert(
+          variants.map((variant) => ({
+            product_id: productId,
+            label: variant.label,
+            price: variant.price,
+            stock: variant.stock,
+            sort_order: variant.sort_order,
+            is_default: variant.is_default,
+          }))
+        );
+
+      if (variantsError) {
+        // Roll back the product so a failed variant write never leaves a
+        // half-created product behind.
+        await admin.from("products").delete().eq("id", productId);
+        return NextResponse.json(
+          { error: "Unable to save product variants" },
+          { status: 500 }
+        );
+      }
+    }
+
+    const { data: product } = await admin
+      .from("products")
+      .select(PRODUCT_SELECT)
+      .eq("id", productId)
+      .maybeSingle();
+
     revalidateTag(CATALOGUE_TAG);
-    return NextResponse.json({ product: data }, { status: 201 });
+    return NextResponse.json(
+      { product: product ? withSortedVariants(product) : null },
+      { status: 201 }
+    );
   } catch {
     return NextResponse.json(
       { error: "Invalid request body" },
