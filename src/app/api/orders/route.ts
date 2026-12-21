@@ -156,11 +156,19 @@ export async function POST(request: Request) {
           : Promise.resolve({ data: [] as VariantRow[], error: null }),
       ]);
 
+    const isMissingVariantsTable = (error: { code?: string; message?: string } | null) =>
+      Boolean(
+        error &&
+          (error.code === "PGRST205" ||
+            error.code === "42P01" ||
+            error.message?.includes("product_variants"))
+      );
+
     const dbProducts = (productsRes.data as ProductRow[] | null) ?? [];
     if (
       productsRes.error ||
-      explicitVariantsRes.error ||
-      defaultCandidatesRes.error ||
+      (explicitVariantsRes.error && !isMissingVariantsTable(explicitVariantsRes.error)) ||
+      (defaultCandidatesRes.error && !isMissingVariantsTable(defaultCandidatesRes.error)) ||
       dbProducts.length === 0
     ) {
       return NextResponse.json(
@@ -370,17 +378,39 @@ export async function POST(request: Request) {
       );
     }
 
-    const orderItems = lines.map((line) => ({
-      order_id: order.id,
-      product_id: line.productId,
-      variant_id: line.variantId,
-      variant_label: line.variantLabel,
-      product_name: line.productName,
-      unit_price: line.unitPrice,
-      quantity: line.quantity,
-    }));
+    const hasVariants = lines.some((line) => line.variantId !== null);
+    const orderItems = lines.map((line) =>
+      hasVariants
+        ? {
+            order_id: order.id,
+            product_id: line.productId,
+            variant_id: line.variantId,
+            variant_label: line.variantLabel,
+            product_name: line.productName,
+            unit_price: line.unitPrice,
+            quantity: line.quantity,
+          }
+        : {
+            order_id: order.id,
+            product_id: line.productId,
+            product_name: line.productName,
+            unit_price: line.unitPrice,
+            quantity: line.quantity,
+          }
+    );
 
-    await admin.from("order_items").insert(orderItems);
+    const { error: orderItemsError } = await admin
+      .from("order_items")
+      .insert(orderItems);
+
+    if (orderItemsError) {
+      await admin.from("orders").delete().eq("id", order.id);
+      await rollbackStock();
+      return NextResponse.json(
+        { error: "Unable to save order items. Please try again." },
+        { status: 500 }
+      );
+    }
 
     // Keep the product-level price/stock mirroring the variants for every
     // product that had variant stock deducted: price follows the default pack

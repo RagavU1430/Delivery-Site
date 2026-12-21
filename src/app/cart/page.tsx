@@ -14,7 +14,6 @@ import {
 } from "@/lib/validations/checkout";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { SlideToPayButton } from "@/components/ui/SlideToPayButton";
 
 interface SignedInSummary {
   fullName: string;
@@ -158,19 +157,6 @@ export default function CartPage() {
       setFormError("Network error. Please try again.");
       return false;
     }
-  };
-
-  const handleSlideConfirm = async (): Promise<boolean> => {
-    let confirmed = false;
-    await handleSubmit(
-      async (values) => {
-        confirmed = await submitOrder(values);
-      },
-      () => {
-        confirmed = false;
-      }
-    )();
-    return confirmed;
   };
 
   if (placedOrder) {
@@ -382,7 +368,7 @@ export default function CartPage() {
 
                 <form
                   id="checkout-form"
-                  onSubmit={(e) => e.preventDefault()}
+                  onSubmit={handleSubmit(submitOrder)}
                   className="space-y-4"
                   noValidate
                 >
@@ -542,11 +528,14 @@ export default function CartPage() {
               )}
 
               <div className="pt-1">
-                <SlideToPayButton
-                  label={`Slide to order · ${formatPrice(total)}`}
+                <Button
+                  type="submit"
+                  form="checkout-form"
+                  fullWidth
                   loading={isSubmitting}
-                  onConfirm={handleSlideConfirm}
-                />
+                >
+                  Place order · {formatPrice(total)}
+                </Button>
               </div>
             </aside>
           </div>
