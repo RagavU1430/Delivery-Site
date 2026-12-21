@@ -297,51 +297,15 @@ export function ProductDetailView({
               </p>
             </div>
 
-            {variants.length > 0 && (
-              <fieldset>
-                <legend className="text-sm font-medium text-foreground mb-2">
+            {defaultVariant && (
+              <div>
+                <p className="text-sm font-medium text-foreground mb-2">
                   Pack size
-                </legend>
-                <div className="flex flex-wrap gap-2">
-                  {variants.map((variant) => {
-                    const inputId = `variant-option-${variant.id}`;
-                    const isSelected = variant.id === activeVariantId;
-                    const variantOutOfStock = variant.stock <= 0;
-
-                    return (
-                      <div key={variant.id} className="relative">
-                        <input
-                          type="radio"
-                          id={inputId}
-                          name="pack-variant"
-                          value={variant.id}
-                          checked={isSelected}
-                          onChange={() => handleSelectVariant(variant.id)}
-                          className="peer sr-only"
-                        />
-                        <label
-                          htmlFor={inputId}
-                          className={`min-h-[44px] max-w-full inline-flex cursor-pointer select-none items-center rounded-xl border px-4 py-2 transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent peer-checked:border-accent peer-checked:bg-background ${
-                            isSelected
-                              ? "border-accent bg-background"
-                              : "border-border bg-white hover:bg-background"
-                          } ${variantOutOfStock ? "opacity-70" : ""}`}
-                        >
-                          <span className="flex min-w-0 flex-col items-start leading-tight">
-                            <span className="max-w-full break-words text-sm font-medium text-foreground">
-                              {variant.label}
-                            </span>
-                            <span className="mt-0.5 text-xs text-muted">
-                              {formatPrice(variant.price)}
-                              {variantOutOfStock ? " · Out of stock" : ""}
-                            </span>
-                          </span>
-                        </label>
-                      </div>
-                    );
-                  })}
-                </div>
-              </fieldset>
+                </p>
+                <span className="inline-flex min-h-[44px] items-center rounded-xl border border-accent bg-background px-4 py-2 text-sm font-medium text-foreground">
+                  {defaultVariant.label}
+                </span>
+              </div>
             )}
 
             <div className="flex flex-wrap items-center gap-3">
