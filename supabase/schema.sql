@@ -40,6 +40,7 @@ create table if not exists public.products (
 
 -- Upgrade path for databases created before product detail fields existed.
 alter table public.products
+  add column if not exists stock integer not null default 0 check (stock >= 0),
   add column if not exists description text not null default '',
   add column if not exists maker_story text not null default '',
   add column if not exists ingredients text not null default '',
@@ -48,6 +49,44 @@ alter table public.products
 
 create index if not exists products_category_idx on public.products(category_id);
 create index if not exists products_created_idx on public.products(created_at desc);
+
+-- Inventory changes happen inside PostgreSQL so concurrent checkouts cannot
+-- sell the same final unit. These functions return false when stock is short.
+create or replace function public.decrement_product_stock(
+  p_product_id uuid,
+  p_quantity integer
+) returns boolean
+language plpgsql
+as $$
+begin
+  if p_quantity < 1 then
+    raise exception 'Quantity must be a whole number greater than zero';
+  end if;
+
+  update public.products
+  set stock = stock - p_quantity
+  where id = p_product_id and stock >= p_quantity;
+
+  return found;
+end;
+$$;
+
+create or replace function public.restore_product_stock(
+  p_product_id uuid,
+  p_quantity integer
+) returns void
+language plpgsql
+as $$
+begin
+  if p_quantity < 1 then
+    raise exception 'Quantity must be a whole number greater than zero';
+  end if;
+
+  update public.products
+  set stock = stock + p_quantity
+  where id = p_product_id;
+end;
+$$;
 
 -- 3b. Product variants (weight/pack sizes with their own price and stock)
 create table if not exists public.product_variants (
@@ -64,6 +103,61 @@ create table if not exists public.product_variants (
 
 create index if not exists product_variants_product_idx
   on public.product_variants(product_id, sort_order);
+
+create or replace function public.decrement_variant_stock(
+  p_variant_id uuid,
+  p_quantity integer
+) returns boolean
+language plpgsql
+as $$
+declare
+  v_product_id uuid;
+begin
+  if p_quantity < 1 then
+    raise exception 'Quantity must be a whole number greater than zero';
+  end if;
+
+  update public.product_variants
+  set stock = stock - p_quantity
+  where id = p_variant_id and stock >= p_quantity
+  returning product_id into v_product_id;
+
+  if not found then
+    return false;
+  end if;
+
+  update public.products p
+  set stock = (select coalesce(sum(v.stock), 0) from public.product_variants v where v.product_id = v_product_id)
+  where p.id = v_product_id;
+  return true;
+end;
+$$;
+
+create or replace function public.restore_variant_stock(
+  p_variant_id uuid,
+  p_quantity integer
+) returns void
+language plpgsql
+as $$
+declare
+  v_product_id uuid;
+begin
+  if p_quantity < 1 then
+    raise exception 'Quantity must be a whole number greater than zero';
+  end if;
+
+  update public.product_variants
+  set stock = stock + p_quantity
+  where id = p_variant_id
+  returning product_id into v_product_id;
+
+  if found then
+    update public.products p
+    set stock = (select coalesce(sum(v.stock), 0) from public.product_variants v where v.product_id = v_product_id)
+    where p.id = v_product_id;
+  end if;
+end;
+$$;
 
 -- 4. OTP verifications (server-only via service_role)
 create table if not exists public.otp_codes (

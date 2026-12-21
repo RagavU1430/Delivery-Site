@@ -21,7 +21,16 @@ export const ProductCard = memo(function ProductCard({
   const productHref = `/products/${product.slug}`;
 
   return (
-    <article className="group bg-white border border-border rounded-xl overflow-hidden flex flex-col [contain:layout_style]">
+    <article
+      className={`group relative bg-white border border-border rounded-xl overflow-hidden flex flex-col [contain:layout_style] ${
+        isOutOfStock ? "opacity-60 grayscale" : ""
+      }`}
+    >
+      {isOutOfStock && (
+        <span className="absolute right-2 top-2 z-10 rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-white shadow-sm">
+          Sold out
+        </span>
+      )}
       <Link
         href={productHref}
         prefetch={false}
@@ -54,6 +63,22 @@ export const ProductCard = memo(function ProductCard({
           </Link>
         </h2>
 
+        <p
+          className={`text-xs font-medium ${
+            isOutOfStock
+              ? "text-muted"
+              : product.stock <= 5
+                ? "text-accent"
+                : "text-muted"
+          }`}
+        >
+          {isOutOfStock
+            ? "Sold out"
+            : product.stock <= 5
+              ? `Only ${product.stock} left!`
+              : `Stock: ${product.stock} left`}
+        </p>
+
         <div className="flex items-center justify-between gap-1.5 sm:gap-2">
           <span className="text-sm sm:text-base font-semibold text-foreground whitespace-nowrap">
             {formatPrice(product.price)}
@@ -61,7 +86,7 @@ export const ProductCard = memo(function ProductCard({
 
           {isOutOfStock ? (
             <span className="min-h-[44px] inline-flex items-center text-xs font-medium text-muted text-right">
-              Out of stock
+              Sold out
             </span>
           ) : (
             <button

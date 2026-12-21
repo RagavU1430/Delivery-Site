@@ -54,8 +54,8 @@ interface ResolvedLine {
 }
 
 type StockAdjustment =
-  | { kind: "variant"; id: string; prevStock: number }
-  | { kind: "product"; id: string; prevStock: number };
+  | { kind: "variant"; id: string; quantity: number }
+  | { kind: "product"; id: string; quantity: number };
 
 function lineDisplayName(line: {
   productName: string;
@@ -287,34 +287,33 @@ export async function POST(request: Request) {
       await Promise.all(
         adjustments.map((adjustment) =>
           adjustment.kind === "variant"
-            ? admin
-                .from("product_variants")
-                .update({ stock: adjustment.prevStock })
-                .eq("id", adjustment.id)
-            : admin
-                .from("products")
-                .update({ stock: adjustment.prevStock })
-                .eq("id", adjustment.id)
+            ? admin.rpc("restore_variant_stock", {
+                p_variant_id: adjustment.id,
+                p_quantity: adjustment.quantity,
+              })
+            : admin.rpc("restore_product_stock", {
+                p_product_id: adjustment.id,
+                p_quantity: adjustment.quantity,
+              })
         )
       );
     };
 
     for (const line of lines) {
       if (line.variantId) {
-        const { data: updatedVariant } = await admin
-          .from("product_variants")
-          .update({ stock: line.stock - line.quantity })
-          .eq("id", line.variantId)
-          .gte("stock", line.quantity)
-          .eq("stock", line.stock)
-          .select("id")
-          .maybeSingle();
+        const { data: updatedVariant, error: stockError } = await admin.rpc(
+          "decrement_variant_stock",
+          {
+            p_variant_id: line.variantId,
+            p_quantity: line.quantity,
+          }
+        );
 
-        if (!updatedVariant) {
+        if (stockError || !updatedVariant) {
           await rollbackStock();
           return NextResponse.json(
             {
-              error: `${lineDisplayName(line)} stock changed. Please refresh your cart and try again.`,
+              error: `${lineDisplayName(line)} is out of stock. Please refresh your cart and try again.`,
             },
             { status: 409 }
           );
@@ -322,23 +321,22 @@ export async function POST(request: Request) {
         adjustments.push({
           kind: "variant",
           id: line.variantId,
-          prevStock: line.stock,
+          quantity: line.quantity,
         });
       } else {
-        const { data: updatedProduct } = await admin
-          .from("products")
-          .update({ stock: line.stock - line.quantity })
-          .eq("id", line.productId)
-          .gte("stock", line.quantity)
-          .eq("stock", line.stock)
-          .select("id")
-          .maybeSingle();
+        const { data: updatedProduct, error: stockError } = await admin.rpc(
+          "decrement_product_stock",
+          {
+            p_product_id: line.productId,
+            p_quantity: line.quantity,
+          }
+        );
 
-        if (!updatedProduct) {
+        if (stockError || !updatedProduct) {
           await rollbackStock();
           return NextResponse.json(
             {
-              error: `${lineDisplayName(line)} stock changed. Please refresh your cart and try again.`,
+              error: `${lineDisplayName(line)} is out of stock. Please refresh your cart and try again.`,
             },
             { status: 409 }
           );
@@ -346,7 +344,7 @@ export async function POST(request: Request) {
         adjustments.push({
           kind: "product",
           id: line.productId,
-          prevStock: line.stock,
+          quantity: line.quantity,
         });
       }
     }
@@ -410,43 +408,6 @@ export async function POST(request: Request) {
         { error: "Unable to save order items. Please try again." },
         { status: 500 }
       );
-    }
-
-    // Keep the product-level price/stock mirroring the variants for every
-    // product that had variant stock deducted: price follows the default pack
-    // and stock is the sum across all packs of that product.
-    const variantTouchedProductIds = Array.from(
-      new Set(
-        lines
-          .filter((line) => line.variantId !== null)
-          .map((line) => line.productId)
-      )
-    );
-
-    for (const productId of variantTouchedProductIds) {
-      const { data: productVariants } = await admin
-        .from("product_variants")
-        .select("price, stock, sort_order, is_default")
-        .eq("product_id", productId);
-
-      const variants = (productVariants as VariantRow[] | null) ?? [];
-      if (variants.length === 0) continue;
-
-      const totalStock = variants.reduce((sum, v) => sum + v.stock, 0);
-      const defaultVariant = [...variants].sort(
-        (a, b) =>
-          Number(b.is_default) - Number(a.is_default) ||
-          a.sort_order - b.sort_order
-      )[0];
-
-      await admin
-        .from("products")
-        .update(
-          defaultVariant
-            ? { stock: totalStock, price: defaultVariant.price }
-            : { stock: totalStock }
-        )
-        .eq("id", productId);
     }
 
     revalidateTag(CATALOGUE_TAG);

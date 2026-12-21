@@ -22,7 +22,9 @@ export async function GET(request: Request) {
 
   return NextResponse.json(result, {
     headers: {
-      "Cache-Control": "public, s-maxage=30, stale-while-revalidate=120",
+      // Inventory is time-sensitive; the server catalogue cache is invalidated
+      // after orders and admin edits, so do not let an HTTP cache hide it.
+      "Cache-Control": "no-store",
     },
   });
 }

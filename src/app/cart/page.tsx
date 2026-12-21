@@ -187,6 +187,7 @@ export default function CartPage() {
       }
 
       clearCart();
+      window.sessionStorage.setItem("sirunalli-stock-changed", "1");
       setPlacedOrder({ orderId: data.orderId, total: data.total });
       return true;
     } catch {

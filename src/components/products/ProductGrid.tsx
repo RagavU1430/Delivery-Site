@@ -242,6 +242,16 @@ export function ProductGrid({
     };
   }, []);
 
+  // A completed checkout marks this tab in session storage. Refresh the
+  // catalogue data on return so stock changes are visible without reloading.
+  useEffect(() => {
+    if (window.sessionStorage.getItem("sirunalli-stock-changed")) {
+      window.sessionStorage.removeItem("sirunalli-stock-changed");
+      queryCacheRef.current?.clear();
+      setReloadToken((token) => token + 1);
+    }
+  }, []);
+
   const handleLoadMore = async () => {
     if (loadingMore || loading) return;
     const offset = products.length;
