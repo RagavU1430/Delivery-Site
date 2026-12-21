@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#FAF7F2"/>
+  <circle cx="200" cy="205" r="145" fill="#F2ECE1"/>
+  <ellipse cx="200" cy="316" rx="108" ry="18" fill="#E7E1D8"/>
+
+  <!-- Glass jar body -->
+  <path d="M132 136 Q132 118 150 116 H250 Q268 118 268 136 V290 Q268 310 246 310 H154 Q132 310 132 290 Z" fill="#FFFDF9" stroke="#D4C9B8" stroke-width="3"/>
+
+  <!-- Rich Avakaya mango pickle fill -->
+  <path d="M138 156 H262 V286 Q262 303 244 303 H156 Q138 303 138 286 Z" fill="#B5573A"/>
+  <path d="M138 156 H262 V174 Q200 182 138 174 Z" fill="#8C3B2B" opacity="0.55"/>
+
+  <!-- Mango chunks & spice texture inside jar -->
+  <rect x="150" y="182" width="32" height="24" rx="6" transform="rotate(-12 166 194)" fill="#D4A373" stroke="#8C3B2B" stroke-width="2"/>
+  <rect x="192" y="176" width="34" height="26" rx="6" transform="rotate(8 209 189)" fill="#C98A4B" stroke="#8C3B2B" stroke-width="2"/>
+  <rect x="220" y="204" width="30" height="24" rx="6" transform="rotate(-15 235 216)" fill="#D4A373" stroke="#8C3B2B" stroke-width="2"/>
+  <rect x="154" y="218" width="34" height="26" rx="6" transform="rotate(14 171 231)" fill="#C98A4B" stroke="#8C3B2B" stroke-width="2"/>
+  <rect x="190" y="236" width="36" height="26" rx="6" transform="rotate(-6 208 249)" fill="#D4A373" stroke="#8C3B2B" stroke-width="2"/>
+  <rect x="148" y="262" width="32" height="24" rx="6" transform="rotate(6 164 274)" fill="#D4A373" stroke="#8C3B2B" stroke-width="2"/>
+  <rect x="218" y="262" width="32" height="24" rx="6" transform="rotate(-10 234 274)" fill="#C98A4B" stroke="#8C3B2B" stroke-width="2"/>
+
+  <!-- Mustard & fenugreek seeds -->
+  <g fill="#5C2418">
+    <circle cx="178" cy="208" r="2.5"/><circle cx="212" cy="222" r="2.2"/><circle cx="186" cy="264" r="2.5"/>
+    <circle cx="242" cy="242" r="2.2"/><circle cx="152" cy="248" r="2"/><circle cx="204" cy="284" r="2.5"/>
+  </g>
+
+  <!-- Jar glass highlight -->
+  <path d="M148 148 V288" stroke="#FFFDF9" stroke-width="5" stroke-linecap="round" opacity="0.45"/>
+
+  <!-- Cream artisanal label -->
+  <rect x="158" y="202" width="84" height="54" rx="6" fill="#FAF7F2" stroke="#E7E1D8" stroke-width="2"/>
+  <line x1="172" y1="220" x2="228" y2="220" stroke="#B5573A" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="180" y1="231" x2="220" y2="231" stroke="#8C3B2B" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+  <circle cx="200" cy="243" r="3" fill="#2E7D32"/>
+
+  <!-- Linen cloth topper & twine -->
+  <path d="M140 112 Q144 84 200 84 Q256 84 260 112 L268 128 Q248 138 232 128 Q216 138 200 128 Q184 138 168 128 Q152 138 132 128 Z" fill="#E7E1D8" stroke="#C8BEAE" stroke-width="2.5"/>
+  <path d="M144 114 H256" stroke="#B5573A" stroke-width="4" stroke-linecap="round"/>
+  <path d="M242 114 Q254 124 250 138" fill="none" stroke="#B5573A" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Raw mango slice & dried chilli beside jar -->
+  <path d="M92 292 Q112 260 132 288 Q114 316 92 292 Z" fill="#2E7D32" stroke="#1F5A22" stroke-width="2"/>
+  <path d="M98 292 Q112 270 126 288 Q112 308 98 292 Z" fill="#D4A373"/>
+  <path d="M276 296 Q304 288 318 302 Q298 314 276 296 Z" fill="#B5573A" stroke="#8C3B2B" stroke-width="2"/>
+  <path d="M318 302 Q325 296 328 290" fill="none" stroke="#2E7D32" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

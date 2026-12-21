@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#FAF7F2"/>
+  <circle cx="200" cy="205" r="145" fill="#F2ECE1"/>
+  <ellipse cx="200" cy="306" rx="124" ry="20" fill="#E7E1D8"/>
+
+  <!-- Mound of roasted seed mixture -->
+  <path d="M98 204 Q120 132 200 132 Q280 132 302 204 Z" fill="#D4A373" stroke="#B57B3C" stroke-width="2"/>
+
+  <!-- Sev strands -->
+  <g stroke="#E8BF88" stroke-width="3.5" stroke-linecap="round" fill="none">
+    <path d="M132 192 Q152 174 174 188"/><path d="M168 164 Q194 148 216 164"/>
+    <path d="M210 184 Q236 168 258 186"/><path d="M148 174 Q168 158 186 172"/>
+    <path d="M188 196 Q210 182 232 196"/>
+  </g>
+
+  <!-- Roasted pumpkin seeds (green) -->
+  <g fill="#2E7D32" stroke="#1E5622" stroke-width="1.5">
+    <ellipse cx="152" cy="182" rx="9" ry="4.5" transform="rotate(-24 152 182)"/>
+    <ellipse cx="202" cy="154" rx="9" ry="4.5" transform="rotate(18 202 154)"/>
+    <ellipse cx="248" cy="184" rx="9" ry="4.5" transform="rotate(-15 248 184)"/>
+    <ellipse cx="182" cy="190" rx="8" ry="4" transform="rotate(30 182 190)"/>
+    <ellipse cx="224" cy="166" rx="8" ry="4" transform="rotate(-28 224 166)"/>
+  </g>
+
+  <!-- Spiced peanuts & boondi pearls -->
+  <g fill="#8C3B2B">
+    <ellipse cx="176" cy="168" rx="8" ry="5.5" transform="rotate(12 176 168)"/>
+    <ellipse cx="222" cy="188" rx="8" ry="5.5" transform="rotate(-14 222 188)"/>
+    <ellipse cx="136" cy="194" rx="7" ry="5"/>
+  </g>
+  <g fill="#B5573A">
+    <circle cx="164" cy="192" r="4"/><circle cx="196" cy="176" r="4"/><circle cx="238" cy="172" r="4"/>
+    <circle cx="264" cy="194" r="4"/><circle cx="188" cy="148" r="3.5"/>
+  </g>
+
+  <!-- Rustic terracotta-accented bowl -->
+  <path d="M84 204 H316 C312 266, 266 302, 200 302 C134 302, 88 266, 84 204 Z" fill="#FFFDF9" stroke="#C8BEAE" stroke-width="3"/>
+  <path d="M84 204 C132 214, 268 214, 316 204" fill="none" stroke="#8C3B2B" stroke-width="3"/>
+  <path d="M108 242 Q200 262 292 242" fill="none" stroke="#B5573A" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Scattered seeds beside bowl -->
+  <ellipse cx="106" cy="306" rx="8" ry="4" transform="rotate(-15 106 306)" fill="#2E7D32" stroke="#1E5622" stroke-width="1.5"/>
+  <circle cx="124" cy="310" r="3.5" fill="#B5573A"/>
+  <ellipse cx="292" cy="306" rx="8" ry="4.5" transform="rotate(12 292 306)" fill="#8C3B2B"/>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#FAF7F2"/>
+  <circle cx="200" cy="205" r="145" fill="#F2ECE1"/>
+  <ellipse cx="200" cy="306" rx="120" ry="20" fill="#E7E1D8"/>
+
+  <!-- Wooden scoop -->
+  <g transform="translate(226, 108) rotate(32)">
+    <rect x="20" y="0" width="12" height="128" rx="6" fill="#D4A373" stroke="#8C3B2B" stroke-width="2"/>
+    <ellipse cx="26" cy="136" rx="18" ry="24" fill="#C98A4B" stroke="#8C3B2B" stroke-width="2"/>
+  </g>
+
+  <!-- Mound of aromatic golden-ochre Sambar Masala -->
+  <path d="M98 206 Q138 134 200 130 Q262 134 302 206 Z" fill="#D4953A" stroke="#8C3B2B" stroke-width="2"/>
+  <path d="M134 196 Q172 152 218 158" fill="none" stroke="#E8B860" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+
+  <!-- Spice powder texture -->
+  <g fill="#B5573A" opacity="0.75">
+    <circle cx="176" cy="166" r="2.2"/><circle cx="218" cy="176" r="2.4"/><circle cx="154" cy="190" r="2"/>
+    <circle cx="238" cy="192" r="2.2"/><circle cx="198" cy="150" r="2"/>
+  </g>
+
+  <!-- Terracotta-rimmed bowl -->
+  <path d="M88 204 H312 C308 264, 264 302, 200 302 C136 302, 92 264, 88 204 Z" fill="#FFFDF9" stroke="#C8BEAE" stroke-width="3"/>
+  <path d="M88 204 C134 214, 266 214, 312 204" fill="none" stroke="#B5573A" stroke-width="3"/>
+
+  <!-- Whole coriander seeds & dried chilli beside bowl -->
+  <g fill="#D4A373" stroke="#8C3B2B" stroke-width="1.5">
+    <circle cx="104" cy="300" r="5"/><circle cx="118" cy="306" r="4.5"/><circle cx="132" cy="300" r="4.5"/>
+  </g>
+  <g transform="translate(274, 286)">
+    <path d="M0 14 Q22 2 42 14 Q22 26 0 14 Z" fill="#B5573A" stroke="#8C3B2B" stroke-width="2"/>
+    <path d="M42 14 Q48 8 52 4" fill="none" stroke="#2E7D32" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+</svg>

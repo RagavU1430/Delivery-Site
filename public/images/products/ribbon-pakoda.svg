@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#FAF7F2"/>
+  <circle cx="200" cy="205" r="145" fill="#F2ECE1"/>
+  <ellipse cx="200" cy="306" rx="124" ry="20" fill="#E7E1D8"/>
+
+  <!-- Wavy Ribbon Pakoda strips heaped in bowl -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M118 202 Q132 160 152 178 T188 158 T226 176 T262 158 T282 200" stroke="#B5573A" stroke-width="12"/>
+    <path d="M118 202 Q132 160 152 178 T188 158 T226 176 T262 158 T282 200" stroke="#D4A373" stroke-width="7"/>
+
+    <path d="M132 208 Q154 142 176 164 T214 138 T252 168 T276 206" stroke="#8C3B2B" stroke-width="12"/>
+    <path d="M132 208 Q154 142 176 164 T214 138 T252 168 T276 206" stroke="#E0AC69" stroke-width="7"/>
+
+    <path d="M106 206 Q128 176 154 196 T198 178 T240 196 T290 206" stroke="#B5573A" stroke-width="11"/>
+    <path d="M106 206 Q128 176 154 196 T198 178 T240 196 T290 206" stroke="#D4A373" stroke-width="6"/>
+  </g>
+
+  <!-- Roasted curry leaves nestled on top -->
+  <g fill="#2E7D32" stroke="#1E5622" stroke-width="1.5">
+    <ellipse cx="174" cy="162" rx="9" ry="5" transform="rotate(-24 174 162)"/>
+    <ellipse cx="232" cy="170" rx="8" ry="4.5" transform="rotate(20 232 170)"/>
+    <ellipse cx="204" cy="188" rx="8" ry="4.5" transform="rotate(-12 204 188)"/>
+  </g>
+
+  <!-- Stoneware bowl -->
+  <path d="M84 204 H316 C312 266, 266 302, 200 302 C134 302, 88 266, 84 204 Z" fill="#FAF7F2" stroke="#C8BEAE" stroke-width="3"/>
+  <path d="M84 204 C132 214, 268 214, 316 204" fill="none" stroke="#B5573A" stroke-width="3"/>
+  <path d="M112 246 Q200 264 288 246" fill="none" stroke="#D4A373" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+
+  <!-- Fallen ribbon pakoda piece in front -->
+  <path d="M104 302 Q122 288 136 300 T166 296" fill="none" stroke="#B5573A" stroke-width="9" stroke-linecap="round"/>
+  <path d="M104 302 Q122 288 136 300 T166 296" fill="none" stroke="#D4A373" stroke-width="5" stroke-linecap="round"/>
+</svg>

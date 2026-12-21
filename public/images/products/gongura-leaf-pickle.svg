@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#FAF7F2"/>
+  <circle cx="200" cy="205" r="145" fill="#F2ECE1"/>
+  <ellipse cx="200" cy="316" rx="108" ry="18" fill="#E7E1D8"/>
+
+  <!-- Glass jar body -->
+  <path d="M134 134 Q134 116 152 114 H248 Q266 116 266 134 V288 Q266 308 244 308 H156 Q134 308 134 288 Z" fill="#FFFDF9" stroke="#D4C9B8" stroke-width="3"/>
+
+  <!-- Deep gongura leaf pickle fill -->
+  <path d="M140 154 H260 V284 Q260 301 242 301 H158 Q140 301 140 284 Z" fill="#2E5E2E"/>
+  <path d="M140 154 H260 V172 Q200 180 140 172 Z" fill="#8C3B2B" opacity="0.5"/>
+
+  <!-- Textured sautéed gongura leaves & red chilli flakes -->
+  <g fill="#2E7D32" opacity="0.85">
+    <ellipse cx="166" cy="192" rx="16" ry="9" transform="rotate(-18 166 192)"/>
+    <ellipse cx="222" cy="190" rx="18" ry="10" transform="rotate(14 222 190)"/>
+    <ellipse cx="182" cy="242" rx="20" ry="11" transform="rotate(10 182 242)"/>
+    <ellipse cx="232" cy="256" rx="16" ry="10" transform="rotate(-16 232 256)"/>
+    <ellipse cx="162" cy="278" rx="18" ry="9" transform="rotate(-8 162 278)"/>
+  </g>
+  <g fill="#B5573A">
+    <circle cx="196" cy="186" r="3"/><circle cx="242" cy="222" r="3.5"/><circle cx="156" cy="226" r="3"/>
+    <circle cx="210" cy="278" r="3.5"/><circle cx="186" cy="212" r="2.5"/>
+  </g>
+  <g fill="#D4A373">
+    <circle cx="174" cy="262" r="2.5"/><circle cx="228" cy="236" r="2.5"/><circle cx="208" cy="200" r="2"/>
+  </g>
+
+  <!-- Glass highlight -->
+  <path d="M148 148 V286" stroke="#FFFDF9" stroke-width="5" stroke-linecap="round" opacity="0.4"/>
+
+  <!-- Label -->
+  <rect x="160" y="202" width="80" height="52" rx="6" fill="#FAF7F2" stroke="#E7E1D8" stroke-width="2"/>
+  <line x1="174" y1="220" x2="226" y2="220" stroke="#2E7D32" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="182" y1="231" x2="218" y2="231" stroke="#8C3B2B" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+  <circle cx="200" cy="242" r="3" fill="#B5573A"/>
+
+  <!-- Brass/terracotta lid -->
+  <rect x="144" y="88" width="112" height="24" rx="6" fill="#D4A373" stroke="#8C3B2B" stroke-width="2.5"/>
+  <line x1="154" y1="96" x2="246" y2="96" stroke="#FAF7F2" stroke-width="2" opacity="0.5"/>
+
+  <!-- Fresh gongura leaves & red chilli on side -->
+  <g transform="translate(88, 272)">
+    <path d="M24 34 C8 26, 2 10, 14 2 C24 6, 30 22, 24 34 Z" fill="#2E7D32" stroke="#1E5622" stroke-width="2"/>
+    <path d="M14 4 L23 32" stroke="#D4A373" stroke-width="1.5"/>
+  </g>
+  <path d="M276 296 Q304 286 320 302 Q298 314 276 296 Z" fill="#B5573A" stroke="#8C3B2B" stroke-width="2"/>
+  <path d="M320 302 Q326 295 330 289" fill="none" stroke="#2E7D32" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

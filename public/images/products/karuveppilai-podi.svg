@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#FAF7F2"/>
+  <circle cx="200" cy="205" r="145" fill="#F2ECE1"/>
+  <ellipse cx="200" cy="306" rx="120" ry="20" fill="#E7E1D8"/>
+
+  <!-- Wooden scoop -->
+  <g transform="translate(226, 108) rotate(32)">
+    <rect x="20" y="0" width="12" height="128" rx="6" fill="#D4A373" stroke="#8C3B2B" stroke-width="2"/>
+    <ellipse cx="26" cy="136" rx="18" ry="24" fill="#C98A4B" stroke="#8C3B2B" stroke-width="2"/>
+  </g>
+
+  <!-- Mound of Karuveppilai (Curry Leaf) Podi -->
+  <path d="M98 206 Q138 134 200 130 Q262 134 302 206 Z" fill="#2E7D32" stroke="#1E5622" stroke-width="2"/>
+  <path d="M132 198 Q170 154 218 158" fill="none" stroke="#43A047" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
+
+  <!-- Roasted dal & spice specks -->
+  <g fill="#D4A373">
+    <circle cx="166" cy="176" r="2.2"/><circle cx="216" cy="168" r="2.2"/><circle cx="192" cy="188" r="2.4"/>
+    <circle cx="240" cy="188" r="2"/><circle cx="178" cy="158" r="2"/><circle cx="152" cy="192" r="2"/>
+  </g>
+  <g fill="#1B4D1E">
+    <circle cx="202" cy="152" r="2.2"/><circle cx="228" cy="178" r="2.2"/><circle cx="168" cy="194" r="2.2"/>
+  </g>
+
+  <!-- Stoneware bowl -->
+  <path d="M88 204 H312 C308 264, 264 302, 200 302 C136 302, 92 264, 88 204 Z" fill="#FFFDF9" stroke="#C8BEAE" stroke-width="3"/>
+  <path d="M88 204 C134 214, 266 214, 312 204" fill="none" stroke="#2E7D32" stroke-width="3"/>
+
+  <!-- Fresh arching curry leaf sprig beside bowl -->
+  <g transform="translate(86, 262)" fill="#2E7D32" stroke="#1E5622" stroke-width="1.5">
+    <path d="M0 44 Q28 24 60 6" fill="none" stroke="#1E5622" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="18" cy="24" rx="10" ry="5" transform="rotate(-40 18 24)"/>
+    <ellipse cx="24" cy="36" rx="10" ry="5" transform="rotate(20 24 36)"/>
+    <ellipse cx="36" cy="14" rx="10" ry="5" transform="rotate(-35 36 14)"/>
+    <ellipse cx="42" cy="26" rx="10" ry="5" transform="rotate(25 42 26)"/>
+    <ellipse cx="58" cy="6" rx="9" ry="4.5" transform="rotate(-15 58 6)"/>
+  </g>
+</svg>

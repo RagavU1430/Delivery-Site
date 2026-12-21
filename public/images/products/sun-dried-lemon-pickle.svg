@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#FAF7F2"/>
+  <circle cx="200" cy="205" r="145" fill="#F2ECE1"/>
+  <ellipse cx="200" cy="316" rx="108" ry="18" fill="#E7E1D8"/>
+
+  <!-- Glass jar body -->
+  <path d="M132 134 Q132 116 150 114 H250 Q268 116 268 134 V288 Q268 308 246 308 H154 Q132 308 132 288 Z" fill="#FFFDF9" stroke="#D4C9B8" stroke-width="3"/>
+
+  <!-- Spiced golden-amber lemon pickle oil & wedges -->
+  <path d="M138 154 H262 V284 Q262 301 244 301 H156 Q138 301 138 284 Z" fill="#C97B36"/>
+  <path d="M138 154 H262 V172 Q200 180 138 172 Z" fill="#B5573A" opacity="0.6"/>
+
+  <!-- Sun-dried lemon wedges inside -->
+  <g stroke="#8C3B2B" stroke-width="2">
+    <path d="M152 190 Q176 172 192 198 Q170 212 152 190 Z" fill="#E6B85C"/>
+    <path d="M206 184 Q232 170 246 196 Q224 210 206 184 Z" fill="#D4A373"/>
+    <path d="M148 248 Q172 232 188 260 Q164 274 148 248 Z" fill="#D4A373"/>
+    <path d="M212 246 Q236 232 250 260 Q226 274 212 246 Z" fill="#E6B85C"/>
+    <path d="M178 274 Q202 258 220 286 Q196 298 178 274 Z" fill="#D4A373"/>
+  </g>
+  <g fill="#8C3B2B">
+    <circle cx="198" cy="196" r="2.5"/><circle cx="164" cy="222" r="2.5"/><circle cx="238" cy="226" r="2.5"/>
+    <circle cx="198" cy="264" r="2.2"/><circle cx="168" cy="286" r="2.2"/>
+  </g>
+
+  <!-- Glass highlight -->
+  <path d="M148 148 V286" stroke="#FFFDF9" stroke-width="5" stroke-linecap="round" opacity="0.45"/>
+
+  <!-- Label -->
+  <rect x="158" y="202" width="84" height="52" rx="6" fill="#FAF7F2" stroke="#E7E1D8" stroke-width="2"/>
+  <line x1="172" y1="220" x2="228" y2="220" stroke="#D4A373" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="180" y1="231" x2="220" y2="231" stroke="#B5573A" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+  <circle cx="200" cy="242" r="3" fill="#B5573A"/>
+
+  <!-- Terracotta lid -->
+  <rect x="142" y="88" width="116" height="24" rx="6" fill="#B5573A" stroke="#8C3B2B" stroke-width="2.5"/>
+  <line x1="152" y1="96" x2="248" y2="96" stroke="#FAF7F2" stroke-width="2" opacity="0.35"/>
+
+  <!-- Fresh lemon wedge beside jar -->
+  <g transform="translate(80, 272)">
+    <path d="M0 24 A26 26 0 0 0 52 24 Z" fill="#D4A373" stroke="#8C3B2B" stroke-width="2"/>
+    <path d="M6 24 A20 20 0 0 0 46 24 Z" fill="#F2D078"/>
+    <line x1="26" y1="24" x2="14" y2="36" stroke="#FAF7F2" stroke-width="1.5"/>
+    <line x1="26" y1="24" x2="26" y2="41" stroke="#FAF7F2" stroke-width="1.5"/>
+    <line x1="26" y1="24" x2="38" y2="36" stroke="#FAF7F2" stroke-width="1.5"/>
+  </g>
+</svg>
