@@ -121,7 +121,12 @@ const REFUNDS_POLICY: Policy = {
         "An item is expired, stale or spoiled.",
         "You received the wrong item, the wrong pack size, or something is missing.",
         "A seal was already broken when it reached you.",
-        "To help us verify the issue quickly, include your order number, clear photos of the item and the outer box, and — if you have one — the unboxing video. Send these by email or WhatsApp.",
+      ],
+    },
+    {
+      heading: "How to report a problem",
+      paragraphs: [
+        "Email or WhatsApp us with your order number, clear photos of the item and the outer box, and — if you have one — the unboxing video. The more we can see, the faster we can verify the issue and sort it out.",
       ],
     },
     {

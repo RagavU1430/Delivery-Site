@@ -524,6 +524,16 @@ export default function AdminPage() {
     }
   };
 
+  const defaultVariantDraft =
+    prodVariants.find((variant) => variant.is_default) ?? prodVariants[0];
+  const defaultVariantDraftPrice = defaultVariantDraft
+    ? Number(defaultVariantDraft.price)
+    : NaN;
+  const variantsDraftStock = prodVariants.reduce((sum, variant) => {
+    const stockNum = Number(variant.stock);
+    return sum + (Number.isFinite(stockNum) ? Math.max(0, stockNum) : 0);
+  }, 0);
+
   return (
     <div className="min-h-screen flex flex-col bg-artisanal">
       <header className="sticky top-0 z-30 bg-background border-b border-border shadow-[0_1px_0_rgba(31,31,31,0.04)]">
@@ -899,7 +909,7 @@ export default function AdminPage() {
           aria-modal="true"
           aria-label={editingProduct ? "Edit product" : "Add product"}
         >
-          <div className="w-full max-w-md bg-white border border-border rounded-xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto">
+          <div className="w-full max-w-lg bg-white border border-border rounded-xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-border mb-4">
               <h2 className="font-serif text-xl font-semibold text-foreground">
                 {editingProduct ? "Edit product" : "Add product"}
@@ -924,26 +934,48 @@ export default function AdminPage() {
                 required
               />
 
-              <div className="grid grid-cols-2 gap-3">
-                <Input
-                  label="Price (₹)"
-                  type="number"
-                  min={0}
-                  value={prodPrice}
-                  onChange={(e) => setProdPrice(e.target.value)}
-                  placeholder="240"
-                  required
-                />
-                <Input
-                  label="Stock"
-                  type="number"
-                  min={0}
-                  value={prodStock}
-                  onChange={(e) => setProdStock(e.target.value)}
-                  placeholder="25"
-                  required
-                />
-              </div>
+              {prodVariants.length === 0 ? (
+                <div className="grid grid-cols-2 gap-3">
+                  <Input
+                    label="Price (₹)"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    step={1}
+                    value={prodPrice}
+                    onChange={(e) => setProdPrice(e.target.value)}
+                    placeholder="240"
+                    required
+                  />
+                  <Input
+                    label="Stock"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    step={1}
+                    value={prodStock}
+                    onChange={(e) => setProdStock(e.target.value)}
+                    placeholder="25"
+                    required
+                  />
+                </div>
+              ) : (
+                <div className="rounded-xl border border-border bg-background px-3.5 py-3 text-xs leading-relaxed text-muted">
+                  Price and stock come from the pack variants: default pack{" "}
+                  <span className="font-medium text-foreground">
+                    {defaultVariantDraft?.label.trim() || "first variant"}
+                  </span>{" "}
+                  at{" "}
+                  <span className="font-medium text-foreground">
+                    {Number.isFinite(defaultVariantDraftPrice)
+                      ? formatPrice(defaultVariantDraftPrice)
+                      : "—"}
+                  </span>
+                  , {variantsDraftStock} in stock across{" "}
+                  {prodVariants.length}{" "}
+                  {prodVariants.length === 1 ? "pack" : "packs"}.
+                </div>
+              )}
 
               <div>
                 <label
@@ -974,6 +1006,179 @@ export default function AdminPage() {
                 onChange={(e) => setProdImageUrl(e.target.value)}
                 placeholder={DEFAULT_PRODUCT_IMAGE}
               />
+
+              <div className="pt-3 border-t border-border space-y-2.5">
+                <div>
+                  <h3 className="text-sm font-medium text-foreground">
+                    Pack variants
+                  </h3>
+                  <p className="mt-0.5 text-xs text-muted">
+                    Add pack sizes with their own price and stock. Leave empty
+                    to sell this product at the single price and stock.
+                  </p>
+                </div>
+
+                {prodVariants.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-border bg-background px-3.5 py-3 text-xs text-muted">
+                    No pack variants. This product uses the single price and
+                    stock above.
+                  </p>
+                ) : (
+                  <ul className="space-y-2.5">
+                    {prodVariants.map((variant, index) => (
+                      <li
+                        key={index}
+                        className="rounded-xl border border-border bg-background p-3 space-y-2.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <label className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-foreground cursor-pointer">
+                            <input
+                              type="radio"
+                              name="admin-variant-default"
+                              checked={variant.is_default}
+                              onChange={() => setDefaultVariantDraft(index)}
+                              className="h-4 w-4 accent-[#B5573A]"
+                            />
+                            <span>Default pack</span>
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => removeVariantDraft(index)}
+                            aria-label={`Remove pack variant ${index + 1}`}
+                            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-muted hover:text-error transition-colors"
+                          >
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor={`admin-variant-label-${index}`}
+                            className="block text-xs font-medium text-muted mb-1"
+                          >
+                            Label
+                          </label>
+                          <input
+                            id={`admin-variant-label-${index}`}
+                            type="text"
+                            value={variant.label}
+                            onChange={(e) =>
+                              updateVariantDraft(index, {
+                                label: e.target.value,
+                              })
+                            }
+                            placeholder="250 g"
+                            className="w-full min-h-[44px] rounded-xl bg-white border border-border px-3.5 text-base text-foreground placeholder:text-muted/70 focus:border-accent focus:outline-none"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2.5">
+                          <div>
+                            <label
+                              htmlFor={`admin-variant-price-${index}`}
+                              className="block text-xs font-medium text-muted mb-1"
+                            >
+                              Price (₹)
+                            </label>
+                            <input
+                              id={`admin-variant-price-${index}`}
+                              type="number"
+                              inputMode="numeric"
+                              min={0}
+                              step={1}
+                              value={variant.price}
+                              onChange={(e) =>
+                                updateVariantDraft(index, {
+                                  price: e.target.value,
+                                })
+                              }
+                              placeholder="249"
+                              className="w-full min-h-[44px] rounded-xl bg-white border border-border px-3.5 text-base text-foreground placeholder:text-muted/70 focus:border-accent focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label
+                              htmlFor={`admin-variant-stock-${index}`}
+                              className="block text-xs font-medium text-muted mb-1"
+                            >
+                              Stock
+                            </label>
+                            <input
+                              id={`admin-variant-stock-${index}`}
+                              type="number"
+                              inputMode="numeric"
+                              min={0}
+                              step={1}
+                              value={variant.stock}
+                              onChange={(e) =>
+                                updateVariantDraft(index, {
+                                  stock: e.target.value,
+                                })
+                              }
+                              placeholder="10"
+                              className="w-full min-h-[44px] rounded-xl bg-white border border-border px-3.5 text-base text-foreground placeholder:text-muted/70 focus:border-accent focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                <button
+                  type="button"
+                  onClick={addVariantDraft}
+                  className="w-full min-h-[44px] px-4 rounded-xl border border-dashed border-border bg-white text-sm font-medium text-foreground hover:bg-background inline-flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  <span>Add variant</span>
+                </button>
+              </div>
+
+              <div className="pt-3 border-t border-border space-y-4">
+                <AdminTextarea
+                  id="admin-prod-description"
+                  label="Short description"
+                  value={prodDescription}
+                  onChange={setProdDescription}
+                  placeholder="Sun-cured raw mango in cold-pressed sesame oil and a family masala."
+                  rows={2}
+                />
+                <AdminTextarea
+                  id="admin-prod-maker-story"
+                  label="The maker's story"
+                  value={prodMakerStory}
+                  onChange={setProdMakerStory}
+                  placeholder="How this product is made, in your own words."
+                  rows={3}
+                />
+                <AdminTextarea
+                  id="admin-prod-ingredients"
+                  label="Ingredients"
+                  value={prodIngredients}
+                  onChange={setProdIngredients}
+                  placeholder="Raw mango, sesame oil, mustard, fenugreek"
+                  rows={2}
+                  hint="Separate each ingredient with a comma."
+                />
+                <AdminTextarea
+                  id="admin-prod-shelf-life"
+                  label="Shelf life"
+                  value={prodShelfLife}
+                  onChange={setProdShelfLife}
+                  placeholder="6 months stored in an airtight jar."
+                  rows={2}
+                />
+                <AdminTextarea
+                  id="admin-prod-delivery-estimate"
+                  label="Delivery estimate"
+                  value={prodDeliveryEstimate}
+                  onChange={setProdDeliveryEstimate}
+                  placeholder="Dispatched in 2–3 days · Delivered in 3–7 days across India"
+                  rows={2}
+                  hint="Leave blank to use the default delivery estimate."
+                />
+              </div>
 
               <div className="pt-2 flex gap-3">
                 <Button

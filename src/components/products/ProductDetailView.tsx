@@ -53,7 +53,7 @@ export function ProductDetailView({
 }: ProductDetailViewProps) {
   const { totalCount, addItem } = useCart();
 
-  const variants = product.variants;
+  const variants = product.variants ?? [];
   const defaultVariant = pickDefaultVariant(variants);
 
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
@@ -321,14 +321,14 @@ export function ProductDetailView({
                         />
                         <label
                           htmlFor={inputId}
-                          className={`min-h-[44px] inline-flex cursor-pointer select-none items-center rounded-xl border px-4 py-2 transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent peer-checked:border-accent peer-checked:bg-background ${
+                          className={`min-h-[44px] max-w-full inline-flex cursor-pointer select-none items-center rounded-xl border px-4 py-2 transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent peer-checked:border-accent peer-checked:bg-background ${
                             isSelected
                               ? "border-accent bg-background"
                               : "border-border bg-white hover:bg-background"
                           } ${variantOutOfStock ? "opacity-70" : ""}`}
                         >
-                          <span className="flex flex-col items-start leading-tight">
-                            <span className="text-sm font-medium text-foreground">
+                          <span className="flex min-w-0 flex-col items-start leading-tight">
+                            <span className="max-w-full break-words text-sm font-medium text-foreground">
                               {variant.label}
                             </span>
                             <span className="mt-0.5 text-xs text-muted">
@@ -465,7 +465,7 @@ export function ProductDetailView({
                   {ingredients.map((ingredient, index) => (
                     <li
                       key={`${ingredient}-${index}`}
-                      className="inline-flex items-center rounded-full border border-border bg-background px-3 py-1 text-sm text-foreground"
+                      className="inline-flex max-w-full items-center break-words rounded-full border border-border bg-background px-3 py-1 text-sm text-foreground"
                     >
                       {ingredient}
                     </li>

@@ -22,9 +22,9 @@
 
 Sirunalli replaces the "DM us on WhatsApp" order flow with a **real storefront**: a structured catalogue you can search and filter, a persistent cart, server-verified checkout, and a proper account system — wrapped in a warm, uncluttered design that feels homemade rather than corporate.
 
-Built as a production-grade MVP: catalogue, cart, checkout, authentication, and an owner admin panel on top of a hardened PostgreSQL schema with Row Level Security.
+Built as a production-grade MVP: catalogue, product detail pages with pack variants, cart, checkout, authentication, customer order history, policy pages, and an owner admin panel on top of a hardened PostgreSQL schema with Row Level Security.
 
-> **Status:** Core storefront + auth + admin panel implemented · Online payments and courier automation on the roadmap.
+> **Status:** Core storefront, product details, auth, order history, policies & admin panel implemented · Online payments and courier automation on the roadmap.
 
 ---
 
@@ -44,16 +44,26 @@ Built as a production-grade MVP: catalogue, cart, checkout, authentication, and 
 </td>
 <td width="50%" valign="top">
 
+### 📖 Product detail pages
+- Dedicated `/products/[slug]` page with breadcrumb, gallery image and related products
+- Maker's story, ingredient list, shelf life and delivery estimate
+- **Pack-size variants** (e.g. 250 g / 500 g) with independent price & stock
+- Quantity stepper capped to live variant stock
+- Variant-aware cart lines and server-validated pricing
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
 ### 🧺 Cart & Checkout
 - Local persistent cart with stock-capped quantity steppers
 - Free delivery at **₹499+**, otherwise **₹49**
 - Pre-filled name & mobile for signed-in customers
 - **Cash on Delivery** or **UPI on Delivery**
-- Server recomputes totals, verifies and decrements stock atomically per order
+- Server recomputes totals, verifies and decrements variant/product stock atomically
 
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
 
 ### 🔐 Authentication
@@ -64,12 +74,24 @@ Built as a production-grade MVP: catalogue, cart, checkout, authentication, and 
 - 3-step password reset via email OTP
 
 </td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 📦 Order history & policies
+- `/orders` page with order cards, pack labels, totals and delivery address
+- Visual status tracker: `placed → packed → shipped → delivered` (or cancelled)
+- **Buy again** adds in-stock items back to the cart at live variant prices
+- Profile page shows the three most recent orders with a link to all
+- Shipping, Returns & Refunds, Privacy and Terms pages linked from the footer
+
+</td>
 <td width="50%" valign="top">
 
 ### 🧑‍🍳 Admin panel
 - Password-protected `/admin` with optional `ADMIN_EMAIL` allow-list
 - Create, edit, delete products & categories with auto-slugging
-- Live stock and price editing
+- Edit product stories, ingredients, shelf life and pack variants
 - Order management: filter by status, move through `placed → packed → shipped → delivered / cancelled`
 - Catalogue cache revalidation after every mutation
 
@@ -134,6 +156,8 @@ supabase/schema.sql
 supabase/seed.sql
 ```
 
+Both files are **idempotent** — re-run them after pulling updates. Existing databases pick up the product detail columns, the `product_variants` table and the `order_items` variant columns through `alter table … add column if not exists` statements.
+
 Then enable **Email** and **Google** providers under *Authentication → Providers* in Supabase, and add `http://localhost:3000/auth/callback` to the allowed redirect URLs.
 
 ### 4. Run it
@@ -153,29 +177,37 @@ npm run typecheck # tsc --noEmit
 .
 ├── public/images/            # Linen background + 12 SVG product illustrations
 ├── supabase/
-│   ├── schema.sql            # Tables, indexes, RLS policies
-│   └── seed.sql              # 3 categories, 12 products
+│   ├── schema.sql            # Tables, indexes, RLS policies, upgrade alters
+│   └── seed.sql              # 3 categories, 12 products, stories & pack variants
 ├── src/
 │   ├── app/
 │   │   ├── api/
-│   │   │   ├── admin/        # Protected product, category & order CRUD
+│   │   │   ├── admin/        # Protected product (with variants), category & order CRUD
 │   │   │   ├── auth/         # signup · verify-otp · resend-otp · reset-password
-│   │   │   └── orders/       # Server-verified order creation
-│   │   ├── admin/            # Owner dashboard
-│   │   ├── products/ cart/ checkout/          # Shopping flow
+│   │   │   └── orders/       # Variant-aware, server-verified order creation
+│   │   ├── admin/            # Owner dashboard (auth wrapper)
+│   │   ├── products/         # Catalogue + [slug] product detail pages
+│   │   ├── orders/           # Customer order history + "Buy again"
+│   │   ├── policies/         # Shipping · Refunds · Privacy · Terms
+│   │   ├── cart/ checkout/                    # Shopping flow
 │   │   ├── login/ signup/ verify-email/       # Auth screens
 │   │   ├── forgot-password/ complete-profile/ # Recovery & OAuth completion
-│   │   └── layout.tsx page.tsx globals.css
+│   │   └── layout.tsx page.tsx not-found.tsx globals.css
 │   ├── components/
-│   │   ├── layout/           # Navbar, admin shortcut
-│   │   ├── products/         # Grid, card, chips, filter drawer, skeletons
+│   │   ├── admin/            # Admin console UI
+│   │   ├── layout/           # Navbar, Footer, admin shortcut
+│   │   ├── orders/           # Shared order history list & status tracker
+│   │   ├── policies/         # Policy article + contact card
+│   │   ├── products/         # Grid, card, detail view, chips, filter drawer
 │   │   └── ui/               # Button, Input, OtpInput, GoogleButton, SlideToPay
 │   ├── lib/
-│   │   ├── cart/             # Persistent cart store
+│   │   ├── cart/             # Persistent, variant-aware cart store
 │   │   ├── supabase/         # Browser, server & admin clients
 │   │   ├── utils/            # crypto, email, formatting, rate limiting
-│   │   └── validations/      # Shared zod schemas
-│   └── types/database.ts     # Generated table types
+│   │   ├── validations/      # Shared zod schemas
+│   │   ├── orders.ts         # Order-history queries & product lookup helpers
+│   │   └── policies.ts       # Policy content + contact details
+│   └── types/database.ts     # Table & view types
 └── tailwind.config.ts        # Brand tokens & typography scale
 ```
 
@@ -191,9 +223,9 @@ npm run typecheck # tsc --noEmit
 | `POST` | `/api/auth/forgot-password` | Start password reset flow |
 | `POST` | `/api/auth/reset-password` | Verify reset OTP and set new password |
 | `GET` | `/api/products` | Public catalogue query (search, sort, filter) |
-| `POST` | `/api/orders` | Validate, price, verify stock and create order |
-| `GET/POST` | `/api/admin/products` | List / create products |
-| `PATCH/DELETE` | `/api/admin/products/[id]` | Update / delete a product |
+| `POST` | `/api/orders` | Resolve variants, price, verify and decrement stock, create order |
+| `GET/POST` | `/api/admin/products` | List / create products with details & pack variants |
+| `PATCH/DELETE` | `/api/admin/products/[id]` | Update / delete a product (upserts variants by label) |
 | `GET/POST` | `/api/admin/categories` | List / create categories |
 | `GET` | `/api/admin/orders` | List orders with status filter |
 | `PATCH` | `/api/admin/orders/[id]` | Advance order status |
@@ -208,11 +240,14 @@ Every table has **Row Level Security enabled**.
 | --- | --- | --- |
 | `profiles` | Customer name, email, unique mobile | Owner-only `select` / `insert` / `update` |
 | `categories` | Store taxonomy | Public read |
-| `products` | Catalogue with price & stock | Public read, admin write |
+| `products` | Catalogue: price, stock mirror, description, maker story, ingredients, shelf life, delivery estimate | Public read, admin write |
+| `product_variants` | Pack sizes per product (`label`, `price`, `stock`, `is_default`) | Public read, admin write |
 | `otp_codes` | Hashed OTPs, attempts, encrypted payloads | Service-role only |
 | `rate_limits` | Sliding-window counters | Service-role only |
 | `orders` | Billing, totals, payment method, status | Customer reads own orders |
-| `order_items` | Line items with price snapshot | Customer reads own order items |
+| `order_items` | Line items with price snapshot and variant id/label | Customer reads own order items |
+
+> **Variant invariant:** `products.price` mirrors the default pack's price and `products.stock` is the sum of all pack stocks. The orders API and admin product routes keep this in sync after every stock change.
 
 ---
 
@@ -234,7 +269,8 @@ Accessibility is treated as a requirement, not a polish step: WCAG AA contrast, 
 ## 🛡️ Security notes
 
 - All OTPs are HMAC-hashed with `OTP_SECRET` — plaintext codes never touch the database.
-- Prices and totals are **never trusted from the client**; `/api/orders` re-reads products and recomputes everything server-side.
+- Prices and totals are **never trusted from the client**; `/api/orders` re-reads products, resolves the chosen pack variant (or default pack) and recomputes everything server-side.
+- Pack variants are checked to belong to the ordered product, and stock is decremented per variant with rollback if any line fails.
 - Auth endpoints are rate-limited by both IP and email address.
 - Service-role keys are used only in server route handlers, never shipped to the browser.
 - Admin routes require an authenticated session plus an optional email allow-list.
@@ -248,8 +284,8 @@ Accessibility is treated as a requirement, not a polish step: WCAG AA contrast, 
 - [x] Checkout with COD / UPI-on-delivery + stock deduction
 - [x] Email OTP signup, password reset, Google OAuth
 - [x] Admin panel for products, categories and orders
-- [ ] Product detail pages with maker story & variants
-- [ ] Customer order history + policy pages
+- [x] Product detail pages with maker story & variants
+- [x] Customer order history + policy pages
 - [ ] Razorpay online payments with verified webhooks
 - [ ] Shiprocket courier integration & tracking
 - [ ] Reviews, coupons, wishlist, Tamil/English toggle
