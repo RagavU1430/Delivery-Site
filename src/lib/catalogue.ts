@@ -1,6 +1,11 @@
 import { unstable_cache } from "next/cache";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
-import type { Category, Product } from "@/types/database";
+import type {
+  Category,
+  Product,
+  ProductDetail,
+  ProductVariant,
+} from "@/types/database";
 
 export const CATALOGUE_TAG = "catalogue";
 
@@ -108,6 +113,80 @@ export const getCachedProducts = unstable_cache(
     }
   },
   ["catalogue-products"],
+  { revalidate: 60, tags: [CATALOGUE_TAG] }
+);
+
+/**
+ * Full product record for the detail page: product fields, its category and
+ * all pack variants sorted for display. Cached under CATALOGUE_TAG so admin
+ * product edits and order stock deductions surface immediately.
+ */
+export const getCachedProductBySlug = unstable_cache(
+  async (slug: string): Promise<ProductDetail | null> => {
+    try {
+      const supabase = getPublicClient();
+      const { data, error } = await supabase
+        .from("products")
+        .select(
+          "*, categories(id, name, slug), product_variants(id, product_id, label, price, stock, sort_order, is_default)"
+        )
+        .eq("slug", slug)
+        .maybeSingle();
+
+      if (error || !data) return null;
+
+      const { categories, product_variants, ...product } = data as Product & {
+        categories: Category | null;
+        product_variants: ProductVariant[] | null;
+      };
+
+      const variants = [...(product_variants ?? [])].sort(
+        (a, b) =>
+          Number(b.is_default) - Number(a.is_default) ||
+          a.sort_order - b.sort_order
+      );
+
+      return {
+        ...product,
+        category: categories ?? null,
+        variants,
+      };
+    } catch {
+      return null;
+    }
+  },
+  ["catalogue-product-by-slug"],
+  { revalidate: 60, tags: [CATALOGUE_TAG] }
+);
+
+/**
+ * Other in-stock products from the same category, used by the "You may also
+ * like" strip on the product detail page.
+ */
+export const getCachedRelatedProducts = unstable_cache(
+  async (
+    categoryId: string,
+    excludeProductId: string,
+    limit = 4
+  ): Promise<Product[]> => {
+    try {
+      const supabase = getPublicClient();
+      const { data, error } = await supabase
+        .from("products")
+        .select("*")
+        .eq("category_id", categoryId)
+        .neq("id", excludeProductId)
+        .order("stock", { ascending: false })
+        .order("created_at", { ascending: false })
+        .limit(limit);
+
+      if (error) return [];
+      return (data as Product[]) ?? [];
+    } catch {
+      return [];
+    }
+  },
+  ["catalogue-related-products"],
   { revalidate: 60, tags: [CATALOGUE_TAG] }
 );
 

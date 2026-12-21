@@ -13,6 +13,7 @@ import { useCart } from "@/lib/cart/use-cart";
 import { formatPrice } from "@/lib/utils/format";
 import type { Category, Product } from "@/types/database";
 import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/Button";
 import { CategoryChips } from "./CategoryChips";
 import { FilterDrawer, type SortOption } from "./FilterDrawer";
@@ -438,6 +439,8 @@ export function ProductGrid({
           </>
         )}
       </main>
+
+      <Footer />
 
       <FilterDrawer
         open={filterOpen}

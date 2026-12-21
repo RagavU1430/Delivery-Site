@@ -3,12 +3,22 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Product } from "@/types/database";
 import {
+  cartItemKey,
   clearCart as clearStoredCart,
   readCart,
   subscribeCart,
   writeCart,
   type CartItem,
 } from "./cart-storage";
+
+export interface AddItemOptions {
+  variantId?: string | null;
+  variantLabel?: string | null;
+  /** Overrides the product price when a specific pack variant is chosen. */
+  price?: number;
+  /** Overrides the stock cap when a specific pack variant is chosen. */
+  stock?: number;
+}
 
 export function useCart() {
   const [items, setItems] = useState<CartItem[]>([]);
@@ -22,43 +32,56 @@ export function useCart() {
     });
   }, []);
 
-  const addItem = useCallback((product: Product) => {
-    const current = readCart();
-    const existing = current.find((item) => item.productId === product.id);
-    if (existing) {
-      if (existing.quantity >= product.stock) return;
-      const updated = current.map((item) =>
-        item.productId === product.id
-          ? { ...item, quantity: item.quantity + 1 }
-          : item
-      );
-      writeCart(updated);
-      setItems(updated);
-    } else {
-      if (product.stock <= 0) return;
-      const updated: CartItem[] = [
-        ...current,
-        {
-          productId: product.id,
-          name: product.name,
-          price: product.price,
-          image_url: product.image_url,
-          stock: product.stock,
-          quantity: 1,
-        },
-      ];
-      writeCart(updated);
-      setItems(updated);
-    }
-  }, []);
+  const addItem = useCallback(
+    (product: Product, options: AddItemOptions = {}) => {
+      const variantId = options.variantId ?? null;
+      const variantLabel = options.variantLabel ?? null;
+      const price = options.price ?? product.price;
+      const stock = options.stock ?? product.stock;
+      const key = cartItemKey({ productId: product.id, variantId });
 
-  const updateQuantity = useCallback((productId: string, quantity: number) => {
+      if (stock <= 0) return;
+
+      const current = readCart();
+      const existing = current.find((item) => cartItemKey(item) === key);
+
+      if (existing) {
+        if (existing.quantity >= stock) return;
+        const updated = current.map((item) =>
+          cartItemKey(item) === key
+            ? { ...item, quantity: item.quantity + 1, price, stock }
+            : item
+        );
+        writeCart(updated);
+        setItems(updated);
+      } else {
+        const updated: CartItem[] = [
+          ...current,
+          {
+            productId: product.id,
+            variantId,
+            variantLabel,
+            name: product.name,
+            price,
+            image_url: product.image_url,
+            stock,
+            quantity: 1,
+          },
+        ];
+        writeCart(updated);
+        setItems(updated);
+      }
+    },
+    []
+  );
+
+  const updateQuantity = useCallback((key: string, quantity: number) => {
     const current = readCart();
     const updated =
       quantity <= 0
-        ? current.filter((item) => item.productId !== productId)
+        ? current.filter((item) => cartItemKey(item) !== key)
         : current.map((item) =>
-            item.productId === productId
+            cartItemKey(item) === key
               ? { ...item, quantity: Math.min(quantity, item.stock) }
               : item
           );
@@ -66,9 +89,9 @@ export function useCart() {
     setItems(updated);
   }, []);
 
-  const removeItem = useCallback((productId: string) => {
+  const removeItem = useCallback((key: string) => {
     const current = readCart();
-    const updated = current.filter((item) => item.productId !== productId);
+    const updated = current.filter((item) => cartItemKey(item) !== key);
     writeCart(updated);
     setItems(updated);
   }, []);
