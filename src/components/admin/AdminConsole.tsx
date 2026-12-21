@@ -19,6 +19,7 @@ type AdminTab =
   | "products"
   | "orders"
   | "categories"
+  | "admins"
   | "feedback"
   | "storefront";
 type OrderStatus = "placed" | "packed" | "shipped" | "delivered" | "cancelled";
@@ -160,6 +161,33 @@ export default function AdminPage({
   const [search, setSearch] = useState("");
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadError, setUploadError] = useState("");
+  const [admins, setAdmins] = useState<
+    Array<{
+      id: string;
+      email: string;
+      isOwner: boolean;
+      invitedBy: string | null;
+      createdAt: string | null;
+    }>
+  >([]);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [invitingAdmin, setInvitingAdmin] = useState(false);
+  const [removingAdminEmail, setRemovingAdminEmail] = useState("");
+
+  const loadAdmins = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/admins");
+      if (!res.ok) return;
+      const data = await res.json();
+      setAdmins(Array.isArray(data.admins) ? data.admins : []);
+    } catch {
+      // ignore transient error
+    }
+  }, []);
+
+  useEffect(() => {
+    loadAdmins();
+  }, [loadAdmins]);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<AdminProduct | null>(null);
 
@@ -586,6 +614,7 @@ export default function AdminPage({
               { id: "products", label: `Products (${products.length})` },
               { id: "orders", label: `Orders (${orders.length})` },
               { id: "categories", label: `Categories (${categories.length})` },
+              { id: "admins", label: `Admins (${admins.length})` },
             ] as const
           ).map((item) => {
             const active = tab === item.id;
@@ -910,6 +939,132 @@ export default function AdminPage({
                     <span className="text-xs font-mono text-muted bg-background border border-border rounded-lg px-2.5 py-1">
                       {cat.slug}
                     </span>
+                  </div>
+                ))
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* Admins Tab */}
+        {tab === "admins" && (
+          <section className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            <form
+              onSubmit={async (e: FormEvent) => {
+                e.preventDefault();
+                const email = inviteEmail.trim().toLowerCase();
+                if (!email) return;
+                setBannerError("");
+                setBannerSuccess("");
+                setInvitingAdmin(true);
+                try {
+                  const res = await fetch("/api/admin/admins", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email }),
+                  });
+                  const data = await res.json();
+                  if (!res.ok) {
+                    setBannerError(data.error || "Unable to add admin.");
+                  } else {
+                    setBannerSuccess(data.message || "Admin invited.");
+                    setInviteEmail("");
+                    await loadAdmins();
+                  }
+                } catch {
+                  setBannerError("Network error while inviting admin.");
+                } finally {
+                  setInvitingAdmin(false);
+                }
+              }}
+              className="bg-white border border-border rounded-xl p-5 space-y-4"
+            >
+              <div>
+                <h2 className="font-serif text-xl font-semibold text-foreground">
+                  Invite admin
+                </h2>
+                <p className="mt-1 text-xs text-muted">
+                  Adds them as an admin and sends an invitation email.
+                </p>
+              </div>
+
+              <Input
+                label="Admin email"
+                type="email"
+                placeholder="name@example.com"
+                value={inviteEmail}
+                onChange={(e) => setInviteEmail(e.target.value)}
+                required
+              />
+
+              <Button type="submit" fullWidth loading={invitingAdmin}>
+                Add &amp; send invite
+              </Button>
+            </form>
+
+            <div className="lg:col-span-2 bg-white border border-border rounded-xl divide-y divide-border">
+              {admins.length === 0 ? (
+                <p className="p-6 text-center text-muted">No admins found.</p>
+              ) : (
+                admins.map((entry) => (
+                  <div
+                    key={entry.id}
+                    className="px-4 py-3.5 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-base font-medium text-foreground truncate">
+                        {entry.email}
+                      </p>
+                      <p className="text-xs text-muted">
+                        {entry.isOwner
+                          ? "Primary owner (.env ADMIN_EMAIL)"
+                          : entry.invitedBy
+                            ? `Invited by ${entry.invitedBy}`
+                            : "Invited admin"}
+                      </p>
+                    </div>
+
+                    {entry.isOwner ? (
+                      <span className="shrink-0 text-xs font-medium text-accent bg-background border border-border rounded-lg px-2.5 py-1">
+                        Owner
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={removingAdminEmail === entry.email}
+                        onClick={async () => {
+                          setBannerError("");
+                          setBannerSuccess("");
+                          setRemovingAdminEmail(entry.email);
+                          try {
+                            const res = await fetch("/api/admin/admins", {
+                              method: "DELETE",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ email: entry.email }),
+                            });
+                            const data = await res.json();
+                            if (!res.ok) {
+                              setBannerError(
+                                data.error || "Unable to remove admin."
+                              );
+                            } else {
+                              setBannerSuccess(
+                                `Removed ${entry.email} from admins.`
+                              );
+                              await loadAdmins();
+                            }
+                          } catch {
+                            setBannerError("Network error while removing admin.");
+                          } finally {
+                            setRemovingAdminEmail("");
+                          }
+                        }}
+                        aria-label={`Remove ${entry.email}`}
+                        className="shrink-0 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-muted hover:text-error transition-colors disabled:opacity-50"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    )}
                   </div>
                 ))
               )}
