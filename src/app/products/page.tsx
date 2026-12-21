@@ -1,5 +1,12 @@
 import { cookies } from "next/headers";
-import { getCachedCategories, getCachedProducts, normalizeProductQuery } from "@/lib/catalogue";
+import { isAdminEmail } from "@/lib/auth/admin";
+import {
+  getCachedCategories,
+  getCachedProducts,
+  getCachedProductsByIds,
+  normalizeProductQuery,
+} from "@/lib/catalogue";
+import { getCachedStorefrontSettings } from "@/lib/settings";
 import { createClient } from "@/lib/supabase/server";
 import { ProductGrid } from "@/components/products/ProductGrid";
 
@@ -16,18 +23,28 @@ export default async function ProductsPage() {
   const productsPromise = getCachedProducts(
     normalizeProductQuery({ sort: "newest", offset: 0, limit: PAGE_SIZE })
   );
+  const storefrontPromise = getCachedStorefrontSettings();
 
   let isLoggedIn = false;
+  let isAdmin = false;
   if (hasAuthCookie) {
     const supabase = await createClient();
-    const { data } = await supabase.auth.getSession();
-    isLoggedIn = Boolean(data.session);
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    isLoggedIn = Boolean(user);
+    isAdmin = isAdminEmail(user?.email);
   }
 
-  const [categories, initialProducts] = await Promise.all([
+  const [categories, initialProducts, storefront] = await Promise.all([
     categoriesPromise,
     productsPromise,
+    storefrontPromise,
   ]);
+  // Featured ids come from the settings row, so this runs after settings resolve.
+  const featuredProducts = await getCachedProductsByIds(
+    storefront.featuredProductIds
+  );
 
   return (
     <ProductGrid
@@ -35,6 +52,9 @@ export default async function ProductsPage() {
       initialProducts={initialProducts.products}
       initialHasMore={initialProducts.hasMore}
       isLoggedIn={isLoggedIn}
+      isAdmin={isAdmin}
+      storefront={storefront}
+      featuredProducts={featuredProducts}
     />
   );
 }

@@ -1,5 +1,30 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+export async function isAdminEmail(email?: string | null): Promise<boolean> {
+  if (!email) return false;
+  const normalized = email.trim().toLowerCase();
+  const ownerEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+
+  if (ownerEmail && normalized === ownerEmail) {
+    return true;
+  }
+
+  try {
+    const admin = createAdminClient();
+    const { data, error } = await admin
+      .from("admins")
+      .select("id")
+      .eq("email", normalized)
+      .maybeSingle();
+
+    if (error) return false;
+    return Boolean(data);
+  } catch {
+    return false;
+  }
+}
 
 export async function requireAdmin() {
   const supabase = await createClient();
@@ -15,8 +40,8 @@ export async function requireAdmin() {
     };
   }
 
-  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-  if (!adminEmail || !user.email || user.email.toLowerCase() !== adminEmail) {
+  const allowed = await isAdminEmail(user.email);
+  if (!allowed) {
     return {
       user: null,
       errorResponse: NextResponse.json({ error: "Forbidden" }, { status: 403 }),

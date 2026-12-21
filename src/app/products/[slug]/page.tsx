@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
+import { isAdminEmail } from "@/lib/auth/admin";
 import {
   getCachedProductBySlug,
   getCachedRelatedProducts,
@@ -63,10 +64,14 @@ export default async function ProductDetailPage({
   );
 
   let isLoggedIn = false;
+  let isAdmin = false;
   if (hasAuthCookie) {
     const supabase = await createClient();
-    const { data } = await supabase.auth.getSession();
-    isLoggedIn = Boolean(data.session);
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    isLoggedIn = Boolean(user);
+    isAdmin = isAdminEmail(user?.email);
   }
 
   const related = await relatedPromise;
@@ -77,6 +82,7 @@ export default async function ProductDetailPage({
       product={product}
       related={related}
       isLoggedIn={isLoggedIn}
+      isAdmin={isAdmin}
     />
   );
 }

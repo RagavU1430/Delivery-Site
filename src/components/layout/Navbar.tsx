@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Package, Search, ShoppingBag, User } from "lucide-react";
+import { Package, Search, ShieldCheck, ShoppingBag, User } from "lucide-react";
 
 interface NavbarProps {
   search: string;
   onSearchChange: (value: string) => void;
   cartCount: number;
   isLoggedIn: boolean;
+  isAdmin?: boolean;
 }
 
 export function Navbar({
@@ -15,6 +16,7 @@ export function Navbar({
   onSearchChange,
   cartCount,
   isLoggedIn,
+  isAdmin = false,
 }: NavbarProps) {
   return (
     <header className="sticky top-0 z-30 bg-background border-b border-border shadow-[0_1px_0_rgba(31,31,31,0.04)]">
@@ -65,6 +67,16 @@ export function Navbar({
 
             {isLoggedIn ? (
               <>
+                {isAdmin && (
+                  <Link
+                    href="/admin"
+                    aria-label="Admin console"
+                    title="Admin console"
+                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-accent hover:bg-accent/10 transition-colors"
+                  >
+                    <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                  </Link>
+                )}
                 <Link
                   href="/orders"
                   aria-label="Your orders"

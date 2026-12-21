@@ -9,6 +9,8 @@ create table if not exists public.profiles (
   full_name text not null default '',
   email text not null,
   mobile text unique,
+  email_hash text,
+  mobile_hash text,
   created_at timestamptz not null default now()
 );
 
@@ -150,6 +152,7 @@ create table if not exists public.orders (
   subtotal integer not null check (subtotal >= 0),
   delivery_fee integer not null check (delivery_fee >= 0),
   total integer not null check (total >= 0),
+  customer_data_hash text,
   status text not null default 'placed',
   created_at timestamptz not null default now()
 );
@@ -191,6 +194,16 @@ create policy "Users can view own order items"
       where o.id = order_id and o.user_id = auth.uid()
     )
   );
+
+-- 7. Additional Admin accounts (server-only via service_role)
+create table if not exists public.admins (
+  id uuid primary key default gen_random_uuid(),
+  email text not null unique,
+  invited_by text,
+  created_at timestamptz not null default now()
+);
+
+alter table public.admins enable row level security;
 
 -- 7. Customer feedback (admins read/manage through the service role)
 create table if not exists public.feedback (

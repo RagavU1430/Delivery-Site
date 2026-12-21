@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { CATALOGUE_TAG } from "@/lib/catalogue";
+import { logAdminAction } from "@/lib/admin/audit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin, slugify } from "../_auth";
 
@@ -31,7 +32,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const { errorResponse } = await requireAdmin();
+  const { user, errorResponse } = await requireAdmin(request);
   if (errorResponse) return errorResponse;
 
   try {
@@ -71,6 +72,13 @@ export async function POST(request: Request) {
     }
 
     revalidateTag(CATALOGUE_TAG);
+    await logAdminAction({
+      adminEmail: user.email ?? "",
+      action: "category.create",
+      entity: "category",
+      entityId: data.id,
+      details: { name, slug },
+    });
     return NextResponse.json({ category: data }, { status: 201 });
   } catch {
     return NextResponse.json(

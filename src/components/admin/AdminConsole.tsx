@@ -14,7 +14,13 @@ import { formatPrice } from "@/lib/utils/format";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 
-type AdminTab = "products" | "orders" | "categories";
+type AdminTab =
+  | "dashboard"
+  | "products"
+  | "orders"
+  | "categories"
+  | "feedback"
+  | "storefront";
 type OrderStatus = "placed" | "packed" | "shipped" | "delivered" | "cancelled";
 
 interface AdminCategory {
@@ -137,8 +143,12 @@ function AdminTextarea({
   );
 }
 
-export default function AdminPage() {
-  const [tab, setTab] = useState<AdminTab>("products");
+export default function AdminPage({
+  adminEmail,
+}: {
+  adminEmail?: string;
+}) {
+  const [tab, setTab] = useState<AdminTab>("dashboard");
   const [loading, setLoading] = useState(true);
   const [bannerError, setBannerError] = useState("");
   const [bannerSuccess, setBannerSuccess] = useState("");
@@ -545,6 +555,11 @@ export default function AdminPage() {
             <kbd className="hidden sm:inline-flex items-center rounded-lg border border-border bg-white px-2 py-0.5 text-xs font-medium text-muted">
               Shift+A
             </kbd>
+            {adminEmail && (
+              <span className="hidden lg:inline text-xs text-muted truncate max-w-[220px]">
+                {adminEmail}
+              </span>
+            )}
           </div>
 
           <Link

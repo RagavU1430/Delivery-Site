@@ -117,6 +117,37 @@ export const getCachedProducts = unstable_cache(
 );
 
 /**
+ * Fetch a small set of products by id (used for admin-picked featured products
+ * on the storefront home page), preserving the order of the requested ids.
+ */
+export const getCachedProductsByIds = unstable_cache(
+  async (ids: string[]): Promise<Product[]> => {
+    const wanted = ids.slice(0, 8);
+    if (wanted.length === 0) return [];
+
+    try {
+      const supabase = getPublicClient();
+      const { data, error } = await supabase
+        .from("products")
+        .select("*")
+        .in("id", wanted);
+
+      if (error) return [];
+
+      const rows = (data as Product[]) ?? [];
+      const byId = new Map(rows.map((row) => [row.id, row]));
+      return wanted
+        .map((id) => byId.get(id))
+        .filter((row): row is Product => Boolean(row));
+    } catch {
+      return [];
+    }
+  },
+  ["catalogue-products-by-ids"],
+  { revalidate: 60, tags: [CATALOGUE_TAG] }
+);
+
+/**
  * Full product record for the detail page: product fields, its category and
  * all pack variants sorted for display. Cached under CATALOGUE_TAG so admin
  * product edits and order stock deductions surface immediately.

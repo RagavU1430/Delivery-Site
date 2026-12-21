@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { CATALOGUE_TAG } from "@/lib/catalogue";
+import { logAdminAction } from "@/lib/admin/audit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin, slugify } from "../../_auth";
 import {
@@ -56,7 +57,7 @@ export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  const { errorResponse } = await requireAdmin();
+  const { user, errorResponse } = await requireAdmin(request);
   if (errorResponse) return errorResponse;
 
   const { id } = await context.params;
@@ -246,6 +247,16 @@ export async function PATCH(
     }
 
     revalidateTag(CATALOGUE_TAG);
+    await logAdminAction({
+      adminEmail: user.email ?? "",
+      action: "product.update",
+      entity: "product",
+      entityId: id,
+      details: {
+        fields: Object.keys(updates),
+        variantsUpdated: variantsProvided,
+      },
+    });
     return NextResponse.json({ product: withSortedVariants(product) });
   } catch {
     return NextResponse.json(
@@ -256,10 +267,10 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  const { errorResponse } = await requireAdmin();
+  const { user, errorResponse } = await requireAdmin(request);
   if (errorResponse) return errorResponse;
 
   const { id } = await context.params;
@@ -293,5 +304,11 @@ export async function DELETE(
   }
 
   revalidateTag(CATALOGUE_TAG);
+  await logAdminAction({
+    adminEmail: user.email ?? "",
+    action: "product.delete",
+    entity: "product",
+    entityId: data.id,
+  });
   return NextResponse.json({ ok: true, id: data.id });
 }

@@ -8,10 +8,16 @@ import {
   type CSSProperties,
 } from "react";
 import Link from "next/link";
-import { Loader2, ShoppingBag, SlidersHorizontal } from "lucide-react";
+import {
+  Leaf,
+  Loader2,
+  Megaphone,
+  ShoppingBag,
+  SlidersHorizontal,
+} from "lucide-react";
 import { useCart } from "@/lib/cart/use-cart";
 import { formatPrice } from "@/lib/utils/format";
-import type { Category, Product } from "@/types/database";
+import type { Category, Product, StorefrontSettings } from "@/types/database";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/Button";
@@ -28,6 +34,9 @@ interface ProductGridProps {
   initialProducts: Product[];
   initialHasMore: boolean;
   isLoggedIn: boolean;
+  isAdmin?: boolean;
+  storefront: StorefrontSettings;
+  featuredProducts: Product[];
 }
 
 interface ProductsResponse {
@@ -73,6 +82,9 @@ export function ProductGrid({
   initialProducts,
   initialHasMore,
   isLoggedIn,
+  isAdmin = false,
+  storefront,
+  featuredProducts,
 }: ProductGridProps) {
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [hasMore, setHasMore] = useState(initialHasMore);
@@ -328,13 +340,37 @@ export function ProductGrid({
 
   const isUpdating = loading && products.length > 0;
 
+  const announcementText = storefront.announcement.trim();
+  const showAnnouncement =
+    storefront.announcementEnabled && announcementText.length > 0;
+  const heroTitle = storefront.heroTitle.trim();
+  const heroEyebrow = storefront.heroEyebrow.trim();
+  const heroSubtitle = storefront.heroSubtitle.trim();
+  const heroCtaLabel = storefront.heroCtaLabel.trim();
+  const heroCtaHref = storefront.heroCtaHref.trim() || "/products";
+  const showHero = heroTitle.length > 0;
+  const hasFeatured = featuredProducts.length > 0;
+
   return (
     <div className="min-h-screen flex flex-col bg-artisanal">
+      {showAnnouncement && (
+        <div className="bg-foreground text-white text-center text-xs sm:text-sm px-3 py-2">
+          <p className="mx-auto max-w-6xl flex items-center justify-center gap-1.5 leading-snug">
+            <Megaphone
+              className="h-3.5 w-3.5 shrink-0 text-white/80"
+              aria-hidden="true"
+            />
+            <span className="break-words">{announcementText}</span>
+          </p>
+        </div>
+      )}
+
       <Navbar
         search={search}
         onSearchChange={setSearch}
         cartCount={totalCount}
         isLoggedIn={isLoggedIn}
+        isAdmin={isAdmin}
       />
 
       <main
@@ -342,6 +378,83 @@ export function ProductGrid({
           totalCount > 0 ? "pb-28" : ""
         }`}
       >
+        {showHero && (
+          <section
+            aria-labelledby="storefront-hero-title"
+            className="relative overflow-hidden bg-white border border-border rounded-xl p-5 sm:p-8 mb-5 sm:mb-6"
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-accent/10 blur-2xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute right-5 bottom-5 hidden sm:flex h-16 w-16 items-center justify-center rounded-full bg-accent/10 text-accent"
+            >
+              <Leaf className="h-7 w-7" />
+            </div>
+
+            <div className="relative max-w-2xl">
+              {heroEyebrow && (
+                <p className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-accent mb-2">
+                  {heroEyebrow}
+                </p>
+              )}
+              <h1
+                id="storefront-hero-title"
+                className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold text-foreground leading-tight break-words"
+              >
+                {heroTitle}
+              </h1>
+              {heroSubtitle && (
+                <p className="mt-2.5 sm:mt-3 text-sm sm:text-base text-muted max-w-2xl leading-relaxed">
+                  {heroSubtitle}
+                </p>
+              )}
+              <div className="mt-4 sm:mt-5">
+                {heroCtaLabel && (
+                  <Link
+                    href={heroCtaHref}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-accent px-5 text-sm font-medium text-white hover:bg-accent-hover active:bg-accent-hover transition-colors"
+                  >
+                    {heroCtaLabel}
+                  </Link>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {hasFeatured && (
+          <section
+            aria-labelledby="featured-products-heading"
+            className="mb-6 sm:mb-8"
+          >
+            <h2
+              id="featured-products-heading"
+              className="font-serif text-xl sm:text-2xl font-semibold text-foreground mb-3 sm:mb-4"
+            >
+              Featured this month
+            </h2>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
+              {featuredProducts.map((product, index) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  onAdd={handleAddToCart}
+                  priority={index < 4}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {hasFeatured && (
+          <h2 className="font-serif text-xl sm:text-2xl font-semibold text-foreground mb-3 sm:mb-4">
+            All products
+          </h2>
+        )}
+
         <div className="flex items-center justify-between gap-2 sm:gap-3 mb-5 sm:mb-6">
           <div className="flex-1 min-w-0">
             <CategoryChips

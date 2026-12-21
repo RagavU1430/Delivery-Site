@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { logAdminAction } from "@/lib/admin/audit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin } from "../../_auth";
 
@@ -13,7 +14,7 @@ export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  const { errorResponse } = await requireAdmin();
+  const { user, errorResponse } = await requireAdmin(request);
   if (errorResponse) return errorResponse;
 
   const { id } = await context.params;
@@ -51,6 +52,14 @@ export async function PATCH(
     if (!data) {
       return NextResponse.json({ error: "Order not found" }, { status: 404 });
     }
+
+    await logAdminAction({
+      adminEmail: user.email ?? "",
+      action: "order.status",
+      entity: "order",
+      entityId: id,
+      details: { status: parsed.data.status },
+    });
 
     return NextResponse.json({ order: data });
   } catch {

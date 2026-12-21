@@ -11,6 +11,7 @@ import {
   Leaf,
   Minus,
   Plus,
+  ShieldCheck,
   ShoppingBag,
   Truck,
   User as UserIcon,
@@ -29,6 +30,7 @@ interface ProductDetailViewProps {
   product: ProductDetail;
   related: Product[];
   isLoggedIn: boolean;
+  isAdmin?: boolean;
 }
 
 function pickDefaultVariant(variants: ProductVariant[]): ProductVariant | null {
@@ -50,6 +52,7 @@ export function ProductDetailView({
   product,
   related,
   isLoggedIn,
+  isAdmin = false,
 }: ProductDetailViewProps) {
   const { totalCount, addItem } = useCart();
 
@@ -180,14 +183,26 @@ export function ProductDetailView({
             </Link>
 
             {isLoggedIn ? (
-              <Link
-                href="/profile"
-                aria-label="Your profile"
-                title="Profile"
-                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-foreground hover:bg-border/40 transition-colors"
-              >
-                <UserIcon className="h-5 w-5" aria-hidden="true" />
-              </Link>
+              <>
+                {isAdmin && (
+                  <Link
+                    href="/admin"
+                    aria-label="Admin console"
+                    title="Admin console"
+                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-accent hover:bg-accent/10 transition-colors"
+                  >
+                    <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                  </Link>
+                )}
+                <Link
+                  href="/profile"
+                  aria-label="Your profile"
+                  title="Profile"
+                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-foreground hover:bg-border/40 transition-colors"
+                >
+                  <UserIcon className="h-5 w-5" aria-hidden="true" />
+                </Link>
+              </>
             ) : (
               <Link
                 href="/login"

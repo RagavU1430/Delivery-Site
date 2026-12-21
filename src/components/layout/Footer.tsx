@@ -12,6 +12,7 @@ const SHOP_LINKS = [
   { href: "/products", label: "Shop all products" },
   { href: "/cart", label: "Your cart" },
   { href: "/orders", label: "Your orders" },
+  { href: "/feedback", label: "Share feedback" },
 ];
 
 export function Footer() {

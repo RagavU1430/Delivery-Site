@@ -62,3 +62,31 @@ export function decryptText(payload: string): string {
   ]);
   return decrypted.toString("utf8");
 }
+
+export function hmacSha256(value: string): string {
+  return crypto
+    .createHmac("sha256", getSecret())
+    .update(value.trim().toLowerCase())
+    .digest("hex");
+}
+
+export function hashCustomerOrderDetails(details: {
+  fullName: string;
+  mobile: string;
+  addressLine: string;
+  city: string;
+  state: string;
+  pincode: string;
+}): string {
+  const canonical = [
+    details.fullName,
+    details.mobile,
+    details.addressLine,
+    details.city,
+    details.state,
+    details.pincode,
+  ]
+    .map((part) => part.trim().toLowerCase())
+    .join("|");
+  return hmacSha256(canonical);
+}

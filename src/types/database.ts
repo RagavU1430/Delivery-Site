@@ -73,3 +73,40 @@ export interface Order {
   created_at: string;
   order_items?: OrderItem[];
 }
+
+export type FeedbackStatus = "new" | "read" | "archived";
+
+export interface Feedback {
+  id: string;
+  user_id: string | null;
+  name: string;
+  email: string;
+  order_id: string | null;
+  rating: number;
+  message: string;
+  status: FeedbackStatus | string;
+  admin_note?: string | null;
+  created_at: string;
+}
+
+export interface AdminAuditEntry {
+  id: string;
+  admin_email: string;
+  action: string;
+  entity: string;
+  entity_id: string | null;
+  details?: Record<string, unknown> | null;
+  created_at: string;
+}
+
+export interface StorefrontSettings {
+  announcementEnabled: boolean;
+  announcement: string;
+  heroEyebrow: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  heroCtaLabel: string;
+  heroCtaHref: string;
+  featuredProductIds: string[];
+  footerNote: string;
+}

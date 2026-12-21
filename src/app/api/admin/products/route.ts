@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { CATALOGUE_TAG } from "@/lib/catalogue";
+import { logAdminAction } from "@/lib/admin/audit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin, slugify } from "../_auth";
 import {
@@ -54,7 +55,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const { errorResponse } = await requireAdmin();
+  const { user, errorResponse } = await requireAdmin(request);
   if (errorResponse) return errorResponse;
 
   try {
@@ -164,6 +165,13 @@ export async function POST(request: Request) {
       .maybeSingle();
 
     revalidateTag(CATALOGUE_TAG);
+    await logAdminAction({
+      adminEmail: user.email ?? "",
+      action: "product.create",
+      entity: "product",
+      entityId: productId,
+      details: { name, slug },
+    });
     return NextResponse.json(
       { product: product ? withSortedVariants(product) : null },
       { status: 201 }

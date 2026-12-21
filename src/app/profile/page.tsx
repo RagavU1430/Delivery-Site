@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   LogOut,
   Package,
+  Star,
   User as UserIcon,
 } from "lucide-react";
 import { indianMobileSchema } from "@/lib/validations/auth";
@@ -345,6 +346,26 @@ export default function ProfilePage() {
                   Save changes
                 </Button>
               </form>
+
+              <div className="mt-5 border-t border-border pt-4">
+                <Link
+                  href="/feedback"
+                  className="group flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-border bg-background px-4 py-3 text-sm font-medium text-foreground transition-colors hover:border-accent/50 hover:text-accent"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Star className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                    <span>Share feedback</span>
+                  </span>
+                  <ArrowRight
+                    className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+                    aria-hidden="true"
+                  />
+                </Link>
+                <p className="mt-2 text-xs leading-relaxed text-muted">
+                  Tell us how your order went — every note helps our small
+                  kitchen improve.
+                </p>
+              </div>
             </section>
 
             {/* Order History Section */}

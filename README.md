@@ -89,11 +89,14 @@ Built as a production-grade MVP: catalogue, product detail pages with pack varia
 <td width="50%" valign="top">
 
 ### 🧑‍🍳 Admin panel
-- Password-protected `/admin` with optional `ADMIN_EMAIL` allow-list
+- Shield icon in the navbar (visible only to admin accounts) plus `Shift+A` shortcut
+- Dashboard: monthly revenue, order pipeline, customers, low-stock alerts, top products, 6-month chart, feedback snapshot and recent admin activity
+- Edit everything customers see on the home page: announcement bar, hero copy, CTA and up to 8 featured products
+- Feedback inbox: read, reply notes, archive, restore and delete customer feedback
 - Create, edit, delete products & categories with auto-slugging
 - Edit product stories, ingredients, shelf life and pack variants
 - Order management: filter by status, move through `placed → packed → shipped → delivered / cancelled`
-- Catalogue cache revalidation after every mutation
+- Catalogue refresh after every mutation, plus an append-only admin audit trail
 
 </td>
 </tr>
@@ -142,7 +145,8 @@ cp .env.example .env.local
 | `GMAIL_USER` | Gmail address used to send OTP mail |
 | `GMAIL_APP_PASSWORD` | 16-character Google App Password |
 | `OTP_SECRET` | 32+ char secret for hashing OTPs and encrypting pending signups |
-| `ADMIN_EMAIL` | *(optional)* Restrict `/api/admin/*` to one account |
+| `ADMIN_EMAIL` | *(optional)* Admin account email; `/admin` and `/api/admin/*` are locked to it |
+| `ADMIN_EMAILS` | *(optional)* Comma-separated list of additional admin emails |
 
 ### 3. Set up the database
 
@@ -185,28 +189,33 @@ npm run typecheck # tsc --noEmit
 │   │   │   ├── admin/        # Protected product (with variants), category & order CRUD
 │   │   │   ├── auth/         # signup · verify-otp · resend-otp · reset-password
 │   │   │   └── orders/       # Variant-aware, server-verified order creation
-│   │   ├── admin/            # Owner dashboard (auth wrapper)
+│   │   ├── admin/            # Owner dashboard (auth wrapper, hidden from non-admins)
 │   │   ├── products/         # Catalogue + [slug] product detail pages
 │   │   ├── orders/           # Customer order history + "Buy again"
+│   │   ├── feedback/         # Customer star-rating feedback form
 │   │   ├── policies/         # Shipping · Refunds · Privacy · Terms
 │   │   ├── cart/ checkout/                    # Shopping flow
 │   │   ├── login/ signup/ verify-email/       # Auth screens
 │   │   ├── forgot-password/ complete-profile/ # Recovery & OAuth completion
 │   │   └── layout.tsx page.tsx not-found.tsx globals.css
 │   ├── components/
-│   │   ├── admin/            # Admin console UI
+│   │   ├── admin/            # Admin console: dashboard, products, orders, feedback, storefront
 │   │   ├── layout/           # Navbar, Footer, admin shortcut
+│   │   ├── feedback/         # Customer feedback form
 │   │   ├── orders/           # Shared order history list & status tracker
 │   │   ├── policies/         # Policy article + contact card
 │   │   ├── products/         # Grid, card, detail view, chips, filter drawer
 │   │   └── ui/               # Button, Input, OtpInput, GoogleButton, SlideToPay
 │   ├── lib/
+│   │   ├── admin/            # Admin audit logging
+│   │   ├── auth/             # Admin email allow-list helper
 │   │   ├── cart/             # Persistent, variant-aware cart store
 │   │   ├── supabase/         # Browser, server & admin clients
 │   │   ├── utils/            # crypto, email, formatting, rate limiting
 │   │   ├── validations/      # Shared zod schemas
 │   │   ├── orders.ts         # Order-history queries & product lookup helpers
-│   │   └── policies.ts       # Policy content + contact details
+│   │   ├── policies.ts       # Policy content + contact details
+│   │   └── settings.ts       # Cached storefront content + defaults
 │   └── types/database.ts     # Table & view types
 └── tailwind.config.ts        # Brand tokens & typography scale
 ```
@@ -229,6 +238,11 @@ npm run typecheck # tsc --noEmit
 | `GET/POST` | `/api/admin/categories` | List / create categories |
 | `GET` | `/api/admin/orders` | List orders with status filter |
 | `PATCH` | `/api/admin/orders/[id]` | Advance order status |
+| `GET` | `/api/admin/stats` | Dashboard metrics: revenue, orders, customers, low stock, top products, monthly chart |
+| `GET/PUT` | `/api/admin/settings` | Read / update editable storefront (home page) content |
+| `GET` | `/api/admin/feedback` | List customer feedback (optional `?status=`) |
+| `PATCH/DELETE` | `/api/admin/feedback/[id]` | Update feedback status/note or delete it |
+| `POST` | `/api/feedback` | Authenticated customers submit a star rating + message (rate-limited) |
 
 ---
 
@@ -246,6 +260,9 @@ Every table has **Row Level Security enabled**.
 | `rate_limits` | Sliding-window counters | Service-role only |
 | `orders` | Billing, totals, payment method, status | Customer reads own orders |
 | `order_items` | Line items with price snapshot and variant id/label | Customer reads own order items |
+| `feedback` | Customer star ratings, messages, moderation status & admin note | Customers insert/read own rows; admins manage via service role |
+| `site_settings` | Editable storefront content (`storefront` JSON document) | Public read, service-role write |
+| `admin_audit_log` | Append-only record of admin mutations | Service-role only |
 
 > **Variant invariant:** `products.price` mirrors the default pack's price and `products.stock` is the sum of all pack stocks. The orders API and admin product routes keep this in sync after every stock change.
 
@@ -271,9 +288,12 @@ Accessibility is treated as a requirement, not a polish step: WCAG AA contrast, 
 - All OTPs are HMAC-hashed with `OTP_SECRET` — plaintext codes never touch the database.
 - Prices and totals are **never trusted from the client**; `/api/orders` re-reads products, resolves the chosen pack variant (or default pack) and recomputes everything server-side.
 - Pack variants are checked to belong to the ordered product, and stock is decremented per variant with rollback if any line fails.
-- Auth endpoints are rate-limited by both IP and email address.
+- Auth endpoints are rate-limited by both IP and email address; feedback submissions are rate-limited per user.
 - Service-role keys are used only in server route handlers, never shipped to the browser.
-- Admin routes require an authenticated session plus an optional email allow-list.
+- `/admin` and every `/api/admin/*` route verify the signed-in user's email server-side against `ADMIN_EMAIL` / `ADMIN_EMAILS`; non-admins get a `404` (page) or `401`/`403` (API).
+- Admin mutations require same-origin `Origin` headers (CSRF defence), are logged to `admin_audit_log`, and admin pages send `no-store`, `noindex` and `X-Frame-Options: DENY`.
+- Global security headers include HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and COOP; `robots.txt` disallows `/admin`, `/api/` and account routes.
+- Storefront content is validated and normalised server-side; the hero CTA only accepts safe internal paths.
 
 ---
 
@@ -284,11 +304,12 @@ Accessibility is treated as a requirement, not a polish step: WCAG AA contrast, 
 - [x] Checkout with COD / UPI-on-delivery + stock deduction
 - [x] Email OTP signup, password reset, Google OAuth
 - [x] Admin panel for products, categories and orders
+- [x] Admin dashboard, customer feedback, editable storefront content and hardened admin security
 - [x] Product detail pages with maker story & variants
 - [x] Customer order history + policy pages
 - [ ] Razorpay online payments with verified webhooks
 - [ ] Shiprocket courier integration & tracking
-- [ ] Reviews, coupons, wishlist, Tamil/English toggle
+- [ ] Coupons, wishlist, Tamil/English toggle
 
 ---
 

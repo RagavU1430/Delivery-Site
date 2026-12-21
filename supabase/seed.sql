@@ -205,3 +205,20 @@ set
     (select sum(v.stock) from public.product_variants v where v.product_id = p.id),
     p.stock
   );
+
+-- Default editable storefront content (admin can change this in Storefront tab).
+insert into public.site_settings (key, value) values (
+  'storefront',
+  '{
+    "announcementEnabled": true,
+    "announcement": "Free delivery on orders over ₹499 · Made fresh in small batches",
+    "heroEyebrow": "Homemade in Tamil Nadu",
+    "heroTitle": "Small-batch pickles, snacks & podis",
+    "heroSubtitle": "Handmade in a home kitchen with family recipes, packed with care and delivered across India.",
+    "heroCtaLabel": "Shop all products",
+    "heroCtaHref": "/products",
+    "featuredProductIds": [],
+    "footerNote": "Made in small batches, always."
+  }'::jsonb
+)
+on conflict (key) do nothing;
