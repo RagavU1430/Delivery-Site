@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { indianMobileSchema } from "./auth";
 
+export const paymentMethodSchema = z.enum([
+  "upi",
+  "credit_card",
+  "debit_card",
+  "net_banking",
+]);
+
 export const checkoutSchema = z.object({
   fullName: z.string().trim().min(2, "Enter your full name").max(80),
   mobile: indianMobileSchema,
@@ -15,7 +22,8 @@ export const checkoutSchema = z.object({
     .string()
     .trim()
     .regex(/^[1-9]\d{5}$/, "Enter a valid 6-digit pincode"),
-  paymentMethod: z.enum(["cod", "upi"]),
+  paymentMethod: paymentMethodSchema,
 });
 
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
+export type PaymentMethod = z.infer<typeof paymentMethodSchema>;

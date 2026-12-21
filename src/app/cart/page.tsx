@@ -41,6 +41,13 @@ export default function CartPage() {
     total: number;
   } | null>(null);
 
+  const [cardName, setCardName] = useState("");
+  const [cardNumber, setCardNumber] = useState("");
+  const [cardExpiry, setCardExpiry] = useState("");
+  const [cardCvv, setCardCvv] = useState("");
+  const [selectedBank, setSelectedBank] = useState("");
+  const [paymentDetailError, setPaymentDetailError] = useState("");
+
   const {
     register,
     handleSubmit,
@@ -51,7 +58,7 @@ export default function CartPage() {
   } = useForm<CheckoutInput>({
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
-      paymentMethod: "cod",
+      paymentMethod: "upi",
     },
   });
 
@@ -125,8 +132,37 @@ export default function CartPage() {
 
   const submitOrder = async (values: CheckoutInput): Promise<boolean> => {
     setFormError("");
+    setPaymentDetailError("");
     if (items.length === 0) {
       setFormError("Your cart is empty.");
+      return false;
+    }
+
+    if (
+      values.paymentMethod === "credit_card" ||
+      values.paymentMethod === "debit_card"
+    ) {
+      const digits = cardNumber.replace(/\D/g, "");
+      if (cardName.trim().length < 2) {
+        setPaymentDetailError("Enter the name on card.");
+        return false;
+      }
+      if (digits.length < 13 || digits.length > 16) {
+        setPaymentDetailError("Enter a valid card number.");
+        return false;
+      }
+      if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(cardExpiry)) {
+        setPaymentDetailError("Enter expiry in MM/YY format.");
+        return false;
+      }
+      if (cardCvv.length < 3 || cardCvv.length > 4) {
+        setPaymentDetailError("Enter a valid 3 or 4 digit CVV.");
+        return false;
+      }
+    }
+
+    if (values.paymentMethod === "net_banking" && !selectedBank) {
+      setPaymentDetailError("Please select your bank.");
       return false;
     }
 
@@ -443,35 +479,160 @@ export default function CartPage() {
                     />
                   </div>
 
-                  <div className="pt-2">
-                    <p className="text-sm font-medium text-foreground mb-2">
-                      Payment method
-                    </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {[
-                        { value: "cod", label: "Cash on Delivery" },
-                        { value: "upi", label: "UPI on Delivery" },
-                      ].map((option) => (
-                        <label
-                          key={option.value}
-                          className={`flex items-center gap-3 min-h-[44px] px-4 rounded-xl border cursor-pointer transition-colors ${
-                            paymentMethod === option.value
-                              ? "border-accent bg-background"
-                              : "border-border bg-white"
-                          }`}
-                        >
-                          <input
-                            type="radio"
-                            value={option.value}
-                            {...register("paymentMethod")}
-                            className="h-4 w-4 accent-[#B5573A]"
-                          />
-                          <span className="text-base text-foreground">
-                            {option.label}
-                          </span>
-                        </label>
-                      ))}
+                  <div className="pt-2 space-y-4">
+                    <div>
+                      <p className="text-sm font-medium text-foreground mb-2">
+                        Payment method
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {[
+                          { value: "upi", label: "UPI" },
+                          { value: "credit_card", label: "Credit Card" },
+                          { value: "debit_card", label: "Debit Card" },
+                          { value: "net_banking", label: "Net Banking" },
+                        ].map((option) => (
+                          <label
+                            key={option.value}
+                            className={`flex items-center gap-3 min-h-[44px] px-4 rounded-xl border cursor-pointer transition-colors ${
+                              paymentMethod === option.value
+                                ? "border-accent bg-background"
+                                : "border-border bg-white"
+                            }`}
+                          >
+                            <input
+                              type="radio"
+                              value={option.value}
+                              {...register("paymentMethod")}
+                              onChange={() => {
+                                setValue(
+                                  "paymentMethod",
+                                  option.value as CheckoutInput["paymentMethod"]
+                                );
+                                setPaymentDetailError("");
+                              }}
+                              className="h-4 w-4 accent-[#B5573A]"
+                            />
+                            <span className="text-base text-foreground">
+                              {option.label}
+                            </span>
+                          </label>
+                        ))}
+                      </div>
                     </div>
+
+                    {(paymentMethod === "credit_card" ||
+                      paymentMethod === "debit_card") && (
+                      <div className="rounded-xl border border-border bg-background/60 p-4 space-y-3">
+                        <p className="text-xs text-muted">
+                          {paymentMethod === "credit_card"
+                            ? "Credit card"
+                            : "Debit card"}{" "}
+                          details (validated locally — never stored on our servers)
+                        </p>
+                        <Input
+                          label="Name on card"
+                          type="text"
+                          autoComplete="cc-name"
+                          placeholder="Ragav U"
+                          value={cardName}
+                          onChange={(e) => {
+                            setCardName(e.target.value);
+                            setPaymentDetailError("");
+                          }}
+                        />
+                        <Input
+                          label="Card number"
+                          type="text"
+                          inputMode="numeric"
+                          autoComplete="cc-number"
+                          maxLength={19}
+                          placeholder="1234 5678 9012 3456"
+                          value={cardNumber}
+                          onChange={(e) => {
+                            const digits = e.target.value
+                              .replace(/\D/g, "")
+                              .slice(0, 16);
+                            const formatted = digits.replace(
+                              /(\d{4})(?=\d)/g,
+                              "$1 "
+                            );
+                            setCardNumber(formatted);
+                            setPaymentDetailError("");
+                          }}
+                        />
+                        <div className="grid grid-cols-2 gap-3">
+                          <Input
+                            label="Expiry (MM/YY)"
+                            type="text"
+                            inputMode="numeric"
+                            autoComplete="cc-exp"
+                            maxLength={5}
+                            placeholder="08/28"
+                            value={cardExpiry}
+                            onChange={(e) => {
+                              const digits = e.target.value
+                                .replace(/\D/g, "")
+                                .slice(0, 4);
+                              const formatted =
+                                digits.length > 2
+                                  ? `${digits.slice(0, 2)}/${digits.slice(2)}`
+                                  : digits;
+                              setCardExpiry(formatted);
+                              setPaymentDetailError("");
+                            }}
+                          />
+                          <Input
+                            label="CVV"
+                            type="password"
+                            inputMode="numeric"
+                            autoComplete="cc-csc"
+                            maxLength={4}
+                            placeholder="123"
+                            value={cardCvv}
+                            onChange={(e) => {
+                              setCardCvv(
+                                e.target.value.replace(/\D/g, "").slice(0, 4)
+                              );
+                              setPaymentDetailError("");
+                            }}
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {paymentMethod === "net_banking" && (
+                      <div className="rounded-xl border border-border bg-background/60 p-4">
+                        <label
+                          htmlFor="bank-select"
+                          className="block text-sm font-medium text-foreground mb-1.5"
+                        >
+                          Select your bank
+                        </label>
+                        <select
+                          id="bank-select"
+                          value={selectedBank}
+                          onChange={(e) => {
+                            setSelectedBank(e.target.value);
+                            setPaymentDetailError("");
+                          }}
+                          className="w-full min-h-[44px] rounded-xl bg-white border border-border px-3.5 text-base text-foreground focus:border-accent focus:outline-none"
+                        >
+                          <option value="">Choose a bank</option>
+                          <option value="sbi">State Bank of India (SBI)</option>
+                          <option value="hdfc">HDFC Bank</option>
+                          <option value="icici">ICICI Bank</option>
+                          <option value="axis">Axis Bank</option>
+                          <option value="indian">Indian Bank</option>
+                          <option value="canara">Canara Bank</option>
+                        </select>
+                      </div>
+                    )}
+
+                    {paymentDetailError && (
+                      <p role="alert" className="text-sm text-error">
+                        {paymentDetailError}
+                      </p>
+                    )}
                   </div>
                 </form>
               </section>

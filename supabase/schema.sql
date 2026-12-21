@@ -146,7 +146,7 @@ create table if not exists public.orders (
   city text not null,
   state text not null,
   pincode text not null,
-  payment_method text not null check (payment_method in ('cod', 'upi')),
+  payment_method text not null check (payment_method in ('upi', 'credit_card', 'debit_card', 'net_banking')),
   subtotal integer not null check (subtotal >= 0),
   delivery_fee integer not null check (delivery_fee >= 0),
   total integer not null check (total >= 0),
@@ -191,3 +191,74 @@ create policy "Users can view own order items"
       where o.id = order_id and o.user_id = auth.uid()
     )
   );
+
+-- 7. Customer feedback (admins read/manage through the service role)
+create table if not exists public.feedback (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete set null,
+  name text not null default '',
+  email text not null default '',
+  order_id uuid references public.orders(id) on delete set null,
+  rating integer not null check (rating between 1 and 5),
+  message text not null default '',
+  status text not null default 'new' check (status in ('new', 'read', 'archived')),
+  admin_note text,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists feedback_created_idx on public.feedback(created_at desc);
+create index if not exists feedback_user_idx on public.feedback(user_id);
+
+alter table public.feedback enable row level security;
+
+drop policy if exists "Users can insert own feedback" on public.feedback;
+create policy "Users can insert own feedback"
+  on public.feedback for insert
+  to authenticated
+  with check (
+    auth.uid() = user_id
+    and (
+      order_id is null
+      or exists (
+        select 1 from public.orders o
+        where o.id = order_id and o.user_id = auth.uid()
+      )
+    )
+  );
+
+drop policy if exists "Users can view own feedback" on public.feedback;
+create policy "Users can view own feedback"
+  on public.feedback for select
+  to authenticated
+  using (auth.uid() = user_id);
+
+-- 8. Editable storefront content (single 'storefront' key holds a JSON document)
+create table if not exists public.site_settings (
+  key text primary key,
+  value jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.site_settings enable row level security;
+
+drop policy if exists "Site settings are publicly readable" on public.site_settings;
+create policy "Site settings are publicly readable"
+  on public.site_settings for select
+  to anon, authenticated
+  using (true);
+
+-- 9. Admin audit trail (service-role only, no RLS policies on purpose)
+create table if not exists public.admin_audit_log (
+  id uuid primary key default gen_random_uuid(),
+  admin_email text not null,
+  action text not null,
+  entity text not null,
+  entity_id text,
+  details jsonb,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists admin_audit_log_created_idx
+  on public.admin_audit_log(created_at desc);
+
+alter table public.admin_audit_log enable row level security;
