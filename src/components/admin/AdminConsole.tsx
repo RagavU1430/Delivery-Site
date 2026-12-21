@@ -158,6 +158,8 @@ export default function AdminPage({
   const [orders, setOrders] = useState<AdminOrder[]>([]);
 
   const [search, setSearch] = useState("");
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadError, setUploadError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<AdminProduct | null>(null);
 
@@ -1014,8 +1016,67 @@ export default function AdminPage({
                 </select>
               </div>
 
+              <div className="space-y-2">
+                <span className="block text-sm font-medium text-foreground">
+                  Product image
+                </span>
+                <div className="flex items-center gap-3">
+                  <img
+                    src={prodImageUrl || DEFAULT_PRODUCT_IMAGE}
+                    alt="Product preview"
+                    className="h-16 w-16 rounded-xl object-cover bg-background border border-border shrink-0"
+                  />
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    <label className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl border border-border bg-white px-4 text-sm font-medium text-foreground hover:bg-background transition-colors">
+                      {uploadingImage ? "Uploading..." : "Upload image"}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
+                        className="sr-only"
+                        disabled={uploadingImage}
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = "";
+                          if (!file) return;
+                          setUploadError("");
+                          setUploadingImage(true);
+                          try {
+                            const formData = new FormData();
+                            formData.append("file", file);
+                            const res = await fetch("/api/admin/upload", {
+                              method: "POST",
+                              body: formData,
+                            });
+                            const data = await res.json();
+                            if (!res.ok) {
+                              setUploadError(
+                                data.error || "Unable to upload image."
+                              );
+                            } else if (data.url) {
+                              setProdImageUrl(data.url);
+                            }
+                          } catch {
+                            setUploadError("Network error while uploading image.");
+                          } finally {
+                            setUploadingImage(false);
+                          }
+                        }}
+                      />
+                    </label>
+                    <p className="text-xs text-muted">
+                      JPG, PNG, WebP, GIF, or SVG (max 5 MB)
+                    </p>
+                  </div>
+                </div>
+                {uploadError && (
+                  <p role="alert" className="text-sm text-error">
+                    {uploadError}
+                  </p>
+                )}
+              </div>
+
               <Input
-                label="Image URL"
+                label="Or paste image URL"
                 type="text"
                 value={prodImageUrl}
                 onChange={(e) => setProdImageUrl(e.target.value)}
