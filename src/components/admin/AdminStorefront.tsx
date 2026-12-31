@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 
 const MAX_FEATURED = 8;
-const DEFAULT_PRODUCT_IMAGE = "/images/products/avakaya-mango-pickle.svg";
+const DEFAULT_PRODUCT_IMAGE = "/images/products/avakaya-mango-pickle.jpg";
 
 interface StorefrontProductOption {
   id: string;

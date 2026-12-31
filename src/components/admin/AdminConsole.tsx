@@ -89,7 +89,7 @@ interface AdminOrder {
   order_items?: AdminOrderItem[];
 }
 
-const DEFAULT_PRODUCT_IMAGE = "/images/products/avakaya-mango-pickle.svg";
+const DEFAULT_PRODUCT_IMAGE = "/images/products/avakaya-mango-pickle.jpg";
 const ORDER_STATUSES: OrderStatus[] = [
   "placed",
   "packed",
