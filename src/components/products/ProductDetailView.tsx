@@ -143,8 +143,8 @@ export function ProductDetailView({
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-artisanal">
-      <header className="sticky top-0 z-30 bg-background border-b border-border shadow-[0_1px_0_rgba(31,31,31,0.04)]">
+    <div className="min-h-screen flex flex-col bg-artisanal pb-20 md:pb-0">
+      <header className="sticky top-0 z-30 bg-background/90 backdrop-blur-md supports-[backdrop-filter]:bg-background/80 border-b border-border shadow-[0_1px_0_rgba(31,31,31,0.04)]">
         <div className="mx-auto max-w-6xl px-3 sm:px-4 py-3 flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-1 sm:gap-2 min-w-0">
             <Link
@@ -521,6 +521,33 @@ export function ProductDetailView({
       </main>
 
       <Footer />
+
+      {/* Mobile sticky quick-add bar */}
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-background/95 backdrop-blur-md border-t border-border px-3 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(31,31,31,0.08)]">
+        <div className="mx-auto max-w-6xl flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs text-muted truncate">
+              {activeVariantLabel ? `${activeVariantLabel} · ` : ""}
+              {effectiveQuantity} {effectiveQuantity === 1 ? "pack" : "packs"}
+            </p>
+            <p className="text-base font-semibold text-foreground">
+              {formatPrice(unitPrice * effectiveQuantity)}
+            </p>
+          </div>
+          <Button
+            type="button"
+            disabled={isOutOfStock}
+            onClick={handleAddToCart}
+            className="shrink-0 min-w-[148px]"
+          >
+            {isOutOfStock
+              ? "Out of stock"
+              : justAdded
+                ? "Added to cart ✓"
+                : "Add to cart"}
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

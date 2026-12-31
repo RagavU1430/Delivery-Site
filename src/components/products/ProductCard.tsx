@@ -9,20 +9,24 @@ interface ProductCardProps {
   product: Product;
   onAdd: (product: Product, sourceEl?: HTMLElement | null) => void;
   priority?: boolean;
+  index?: number;
 }
 
 export const ProductCard = memo(function ProductCard({
   product,
   onAdd,
   priority = false,
+  index = 0,
 }: ProductCardProps) {
   const isOutOfStock = product.stock <= 0;
   const imgRef = useRef<HTMLImageElement>(null);
   const productHref = `/products/${product.slug}`;
+  const staggerMs = Math.min(index, 7) * 35;
 
   return (
     <article
-      className={`group relative bg-white border border-border rounded-xl overflow-hidden flex flex-col [contain:layout_style] ${
+      style={staggerMs > 0 ? { animationDelay: `${staggerMs}ms` } : undefined}
+      className={`group relative bg-white border border-border rounded-xl overflow-hidden flex flex-col [contain:layout_style] animate-card-enter transition-shadow duration-200 hover:shadow-sm ${
         isOutOfStock ? "opacity-60 grayscale" : ""
       }`}
     >
@@ -93,7 +97,7 @@ export const ProductCard = memo(function ProductCard({
               type="button"
               aria-label={`Add ${product.name} to cart`}
               onClick={() => onAdd(product, imgRef.current)}
-              className="shrink-0 min-h-[44px] px-3.5 sm:px-4 rounded-xl bg-accent text-white text-sm font-medium hover:bg-accent-hover active:bg-accent-hover transition-colors"
+              className="shrink-0 min-h-[44px] px-3.5 sm:px-4 rounded-xl bg-accent text-white text-sm font-medium hover:bg-accent-hover active:bg-accent-hover active:scale-95 transition-all"
             >
               Add
             </button>

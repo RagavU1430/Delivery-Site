@@ -8,6 +8,7 @@
     color: #1F1F1F;
     font-size: 16px;
     overflow-x: clip;
+    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -16,6 +17,7 @@
     color: #1F1F1F;
     min-height: 100vh;
     overflow-x: clip;
+    overscroll-behavior-y: contain;
   }
 
   *:focus-visible {
@@ -93,6 +95,62 @@
   }
 }
 
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes drawer-slide-in {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes backdrop-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-page-enter {
+  animation: page-enter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-card-enter {
+  animation: card-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-drawer-in {
+  animation: drawer-slide-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-backdrop-in {
+  animation: backdrop-fade-in 220ms ease-out both;
+}
+
 .animate-fly-to-cart {
   animation: fly-to-cart 500ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
@@ -102,6 +160,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-page-enter,
+  .animate-card-enter,
+  .animate-drawer-in,
+  .animate-backdrop-in,
   .animate-fly-to-cart,
   .animate-cart-bar-pop {
     animation: none !important;

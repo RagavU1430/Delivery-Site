@@ -19,7 +19,7 @@ export function Navbar({
   isAdmin = false,
 }: NavbarProps) {
   return (
-    <header className="sticky top-0 z-30 bg-background border-b border-border shadow-[0_1px_0_rgba(31,31,31,0.04)]">
+    <header className="sticky top-0 z-30 bg-background/90 backdrop-blur-md supports-[backdrop-filter]:bg-background/80 border-b border-border shadow-[0_1px_0_rgba(31,31,31,0.04)]">
       <div className="mx-auto max-w-6xl px-3 sm:px-4 py-3">
         <div className="flex items-center justify-between gap-2 sm:gap-4">
           <Link
@@ -55,7 +55,7 @@ export function Navbar({
             <Link
               href="/cart"
               aria-label={`Cart with ${cartCount} items`}
-              className="relative min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-foreground hover:bg-border/40 transition-colors"
+              className="relative min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-foreground hover:bg-border/40 active:scale-95 transition-all"
             >
               <ShoppingBag className="h-5 w-5" aria-hidden="true" />
               {cartCount > 0 && (
@@ -81,7 +81,7 @@ export function Navbar({
                   href="/orders"
                   aria-label="Your orders"
                   title="Orders"
-                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-foreground hover:bg-border/40 transition-colors"
+                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-foreground hover:bg-border/40 active:scale-95 transition-all"
                 >
                   <Package className="h-5 w-5" aria-hidden="true" />
                 </Link>
@@ -89,7 +89,7 @@ export function Navbar({
                   href="/profile"
                   aria-label="Your profile"
                   title="Profile"
-                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-foreground hover:bg-border/40 transition-colors"
+                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-foreground hover:bg-border/40 active:scale-95 transition-all"
                 >
                   <User className="h-5 w-5" aria-hidden="true" />
                 </Link>

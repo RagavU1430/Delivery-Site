@@ -537,6 +537,7 @@ export function ProductGrid({
                     product={product}
                     onAdd={handleAddToCart}
                     priority={index < 4}
+                    index={index}
                   />
                 ))}
               </div>

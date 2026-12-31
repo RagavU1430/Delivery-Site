@@ -43,14 +43,14 @@ export function FilterDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-foreground/30"
+      className="fixed inset-0 z-50 flex justify-end bg-foreground/30 backdrop-blur-[2px] animate-backdrop-in"
       role="dialog"
       aria-modal="true"
       aria-label="Filter and sort products"
     >
       <div className="fixed inset-0" onClick={onClose} />
 
-      <div className="relative z-10 w-[min(100vw,20rem)] bg-background h-full border-l border-border p-5 sm:p-6 flex flex-col justify-between overflow-y-auto">
+      <div className="relative z-10 w-[min(100vw,20rem)] bg-background h-full border-l border-border px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6 flex flex-col justify-between overflow-y-auto animate-drawer-in">
         <div>
           <div className="flex items-center justify-between pb-4 border-b border-border">
             <h2 className="font-serif text-xl font-semibold text-foreground">
