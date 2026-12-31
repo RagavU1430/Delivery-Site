@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { isAdminEmail } from "@/lib/auth/admin";
+import { isAdminEmail } from "@/app/api/admin/_auth";
 import {
   getCachedCategories,
   getCachedProducts,
@@ -33,7 +33,7 @@ export default async function ProductsPage() {
       data: { user },
     } = await supabase.auth.getUser();
     isLoggedIn = Boolean(user);
-    isAdmin = isAdminEmail(user?.email);
+    isAdmin = await isAdminEmail(user?.email);
   }
 
   const [categories, initialProducts, storefront] = await Promise.all([

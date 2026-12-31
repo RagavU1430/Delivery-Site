@@ -223,3 +223,8 @@ insert into public.site_settings (key, value) values (
   }'::jsonb
 )
 on conflict (key) do nothing;
+
+-- Additional admin accounts
+insert into public.admins (email, invited_by)
+values ('mcasudhamani@gmail.com', 'ragavkrr14@gmail.com')
+on conflict (email) do nothing;

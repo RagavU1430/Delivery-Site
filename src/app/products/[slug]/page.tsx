@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import { isAdminEmail } from "@/lib/auth/admin";
+import { isAdminEmail } from "@/app/api/admin/_auth";
 import {
   getCachedProductBySlug,
   getCachedRelatedProducts,
@@ -71,7 +71,7 @@ export default async function ProductDetailPage({
       data: { user },
     } = await supabase.auth.getUser();
     isLoggedIn = Boolean(user);
-    isAdmin = isAdminEmail(user?.email);
+    isAdmin = await isAdminEmail(user?.email);
   }
 
   const related = await relatedPromise;

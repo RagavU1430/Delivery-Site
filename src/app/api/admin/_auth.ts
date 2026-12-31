@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isAdminEmail as isEnvAdminEmail } from "@/lib/auth/admin";
 
 export async function isAdminEmail(email?: string | null): Promise<boolean> {
   if (!email) return false;
   const normalized = email.trim().toLowerCase();
-  const ownerEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
 
-  if (ownerEmail && normalized === ownerEmail) {
+  if (isEnvAdminEmail(normalized)) {
     return true;
   }
 
