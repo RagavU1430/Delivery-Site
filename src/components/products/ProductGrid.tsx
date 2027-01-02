@@ -391,7 +391,7 @@ export function ProductGrid({
         {showHero && (
           <section
             aria-labelledby="storefront-hero-title"
-            className="relative overflow-hidden bg-white border border-border rounded-xl p-5 sm:p-8 mb-5 sm:mb-6"
+            className="storefront-hero relative overflow-hidden bg-white border border-border rounded-xl p-5 sm:p-8 mb-5 sm:mb-6"
           >
             <div
               aria-hidden="true"
@@ -459,11 +459,11 @@ export function ProductGrid({
           </section>
         )}
 
-        {hasFeatured && (
-          <h2 className="font-serif text-xl sm:text-2xl font-semibold text-foreground mb-3 sm:mb-4">
-            All products
-          </h2>
-        )}
+        <div className="mb-6 mt-8">
+          <p className="text-xs font-semibold tracking-widest text-accent mb-2">A LITTLE TASTE OF HOME</p>
+          <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-foreground">Find your favourites</h2>
+          <p className="text-sm text-muted mt-2">Homemade flavours, delivered to your doorstep.</p>
+        </div>
 
         <div className="flex items-center justify-between gap-2 sm:gap-3 mb-5 sm:mb-6">
           <div className="flex-1 min-w-0">

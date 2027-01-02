@@ -2,6 +2,30 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Warm, food-first storefront styling. */
+.bg-artisanal { background: #fcfaf5 !important; }
+.storefront-hero { min-height: 440px; display: flex; align-items: center; padding: 48px !important; border-radius: 28px !important; background: #f0ebdf !important; isolation: isolate; }
+.storefront-hero::after { content: ""; position: absolute; inset: 0 0 0 55%; background: url('/images/products/avakaya-mango-pickle.jpg') center / cover; z-index: -1; }
+.storefront-hero > .relative { width: 49%; }
+.storefront-hero h1 { font-size: clamp(2rem, 4.2vw, 3.6rem); line-height: 1.08; letter-spacing: -.045em; color: #284b39; }
+.storefront-hero a { border-radius: 999px; min-height: 50px; padding-inline: 26px; margin-top: 10px; }
+.bg-artisanal article { border-radius: 20px; border-color: #ece7df; box-shadow: 0 4px 16px #23332a06; }
+.bg-artisanal article:hover { box-shadow: 0 12px 28px #23332a15; }
+.bg-artisanal article > a { aspect-ratio: 5 / 4; }
+.bg-artisanal article button { background: #edf3ec; color: #284b39; border: 1px solid #d7e3d4; }
+.bg-artisanal article button:hover { background: #284b39; color: white; }
+.bg-artisanal [role="tab"] { border-radius: 999px; padding-inline: 22px; }
+.bg-artisanal [role="tab"][aria-selected="true"] { background: #284b39; border-color: #284b39; }
+.bg-artisanal header { background: #fcfaf5f2; }
+.bg-artisanal header a.font-serif { color: #284b39; font-size: 28px; }
+.bg-artisanal footer { margin-top: 56px; background: #edf0e8; border-color: #dfe5d8; }
+@media (max-width: 767px) {
+  .storefront-hero { min-height: 560px; align-items: flex-start; padding: 28px 24px 270px !important; border-radius: 22px !important; }
+  .storefront-hero > .relative { width: 100%; }
+  .storefront-hero::after { inset: auto 0 0; height: 245px; background-position: center 55%; }
+  .bg-artisanal article { border-radius: 15px; }
+}
+
 @layer base {
   html {
     background-color: #FAF7F2;
