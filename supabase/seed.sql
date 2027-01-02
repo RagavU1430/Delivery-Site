@@ -224,7 +224,6 @@ insert into public.site_settings (key, value) values (
 )
 on conflict (key) do nothing;
 
--- Additional admin accounts
-insert into public.admins (email, invited_by)
-values ('mcasudhamani@gmail.com', 'ragavkrr14@gmail.com')
-on conflict (email) do nothing;
+-- Admin accounts are configured via ADMIN_EMAIL (primary owner) and
+-- ADMIN_EMAILS (comma-separated additional admins) environment variables,
+-- or added dynamically in /admin -> Admins (stored in public.admins).
